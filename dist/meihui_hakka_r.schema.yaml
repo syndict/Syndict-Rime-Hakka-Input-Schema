@@ -1,0 +1,118 @@
+# Rime schema
+# encoding: utf-8
+#
+# 梅惠客家話：明月詞表自動注音＋薪典梅惠綜合詞表。
+# 由 gen.py 生成；修改請改產生器，不要只改本檔。
+
+schema:
+  schema_id: meihui_hakka_r
+  name: 梅惠客家話·r
+  version: "2026.12.03"
+  author:
+    - 薪典 c.syndict
+  description: |
+    通用客拼，不打聲調，任何 26 鍵鍵盤都能直接輸入。一姨影的聲母讀 r，i 開頭的音節也可用 r 打。
+    各腔調共用同一份詞庫和拼音表，按使用者目錄 meihui_accent.txt 的設定篩候選、顯示注音；
+    按鍵盤頂欄的 ⚙（或長按空格）可設置。
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [ 中文, 西文 ]
+  - name: full_shape
+    states: [ 半角, 全角 ]
+  - name: simplification
+    states: [ 漢字, 汉字 ]
+  - name: ascii_punct
+    states: [ 。，, ．， ]
+
+engine:
+  processors:
+    - ascii_composer
+    - recognizer
+    - lua_processor@*meihui_accent_processor
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - script_translator
+  filters:
+    - lua_filter@*meihui_accent_filter
+    - simplifier
+    - uniquifier
+
+speller:
+  alphabet: zyxwvutsrqponmlkjihgfedcba
+  delimiter: " '"
+  algebra:
+    - xform/[0-9]+$//
+    # 朝超燒：zh ch sh 後的 au → eu／ei（豪韻記作 ao，不動）
+    - derive/^([zcs]h)au$/$1eu/
+    - derive/^([zcs]h)au$/$1ei/
+    # 詩＝西（zhi→zi）、詩＝師（zhi→zii）、zh ch sh → z c s
+    - derive/^([zcs])hi$/$1i/
+    - derive/^([zcs])hi$/$1ii/
+    - derive/^([zcs])h/$1/
+    # 豪韻字（詞庫記作 ao）：au／o
+    - derive/ao$/o/
+    - xform/ao$/au/
+    # 三＝生：am ab → ang ag，im em ib eb → in en id ed
+    - derive/am$/ang/
+    - derive/ab$/ag/
+    - derive/([ie])m$/$1n/
+    - derive/([ie])b$/$1d/
+    # 先天年：ien ied → ian iad
+    - derive/ien$/ian/
+    - derive/ied$/iad/
+    # 子詞思：ii → u
+    - derive/ii$/u/
+    # 飛杯配：b p m f v 後的 ui → i
+    - derive/^([bpmfv])ui$/$1i/
+    # 頭狗：eu → ei；讀 eu 的也可寫 ieu
+    - derive/(^|[^i])eu$/$1ei/
+    - derive/(^|[^i])eu$/$1ieu/
+    # 街界皆：giai → gai／ge
+    - derive/^giai$/gai/
+    - derive/^giai$/ge/
+    # 一姨影讀 r：ia → ra、i → ri（只在 meihui_hakka_r 生效）
+    - derive/^i([aeo])/r$1/
+    - derive/^i/ri/
+    # 魚（自成音節的 ng）都能打 n
+    - derive/^ng$/n/
+    # 單打 z／c／s 即 zii／cii／sii
+    - derive/^([zcs])ii$/$1/
+
+translator:
+  dictionary: meihui_hakka
+  # 兩個方案共用同一份拼音表
+  prism: meihui_hakka
+  # 注音＝詞庫碼，Lua 靠它篩候選，詞再長也要帶
+  spelling_hints: 30
+  always_show_comments: true
+  # 只出完整音節：不拿半個音節（如只打 s）去聯想 sa、sab…的字
+  enable_completion: false
+
+punctuator:
+  import_preset: default
+key_binder:
+  import_preset: default
+  bindings:
+    __patch:
+      - key_bindings:/emacs_editing
+      - key_bindings:/move_by_word_with_tab
+      - key_bindings:/paging_with_minus_equal
+      - key_bindings:/paging_with_comma_period
+      - key_bindings:/numbered_mode_switch
+      - meihui_accent:/accent_switch
+recognizer:
+  import_preset: default

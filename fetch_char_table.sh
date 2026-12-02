@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# 從生產庫導出梅惠字表正本（字表重判表 mh_char_rejudge）到 data/meihui_char_table.tsv。
+# 全站梅惠只有這一張字表；按取音優先序（sort_no）排，一行＝字頭＋異體欄的字共用一個音。
+set -euo pipefail
+cd "$(dirname "$0")"
+# 生產庫的 SSH 目標（user@host）不寫進腳本：環境變數 SYNDICT_SSH，或本目錄的 .ssh_target（不進倉庫）
+TARGET="${SYNDICT_SSH:-$(cat .ssh_target 2>/dev/null || true)}"
+[ -n "$TARGET" ] || { echo "缺 SSH 目標：設 SYNDICT_SSH 或寫進 .ssh_target"; exit 1; }
+ssh "$TARGET" "mysql dictionary -B -N -e \"SELECT sort_no, head, IFNULL(variants,''), pinyin, IFNULL(alt_py,'') FROM mh_char_rejudge WHERE deleted=0 AND red=0 AND pinyin IS NOT NULL AND pinyin<>'' ORDER BY sort_no, id\"" \
+| python3 -c '
+import sys, unicodedata
+print("id\tdialect\tpinyin")
+for line in sys.stdin:
+    sn, head, var, py, alt = line.rstrip("\n").split("\t")
+    chars = head + "".join(c for c in var if unicodedata.name(c, "").startswith("CJK"))
+    print(f"{sn}\t{chars}\t{py}")
+    if alt:
+        print(f"{sn}\t{chars}\t{alt}")
+' > data/meihui_char_table.tsv
+wc -l data/meihui_char_table.tsv

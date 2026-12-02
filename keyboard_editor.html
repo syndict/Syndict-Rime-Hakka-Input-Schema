@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>梅惠客拼·鍵盤調整器</title>
+<style>
+:root{--bg:#f7f8fa;--fg:#22252a;--mut:#6b7280;--line:#d9dde3;--ini:#e8f0fe;--fin:#e8f6ee;--fn:#f0f1f3;--hot:#fff3cd;--sel:#ffd9a8}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:22px 0 8px}
+.note{color:var(--mut);font-size:12px;margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+button{font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--fg);cursor:pointer}
+button:hover{border-color:#9aa1aa}button.primary{background:#2f6fed;color:#fff;border-color:#2f6fed}
+.metrics{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.metric{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:12px}
+.metric b{font-size:15px;margin-left:4px}
+.warn{color:#a33;font-size:12px;min-height:19px}
+.board{display:grid;grid-template-columns:repeat(5,1fr) 14px repeat(6,1fr);gap:5px;max-width:940px}
+.cell{position:relative;min-height:56px;border:1px solid var(--line);border-radius:7px;background:var(--fin);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;user-select:none}
+.cell.ini{background:var(--ini)}.cell.fn{background:var(--fn);cursor:default}
+.cell.selected{outline:3px solid var(--sel);outline-offset:0}
+.cell.drop{background:var(--hot)}
+.cell .k{font:600 17px ui-monospace,monospace}
+.cell .f{font-size:10px;color:var(--mut);margin-top:2px}
+.cell .pos{position:absolute;top:2px;left:4px;font-size:9px;color:#9aa1aa}
+.cell .wd{position:absolute;top:2px;right:4px;font-size:9px;color:#b26b16;background:#fff3cd;border-radius:3px;padding:0 3px}
+.cell.gapmark{box-shadow:inset 3px 0 0 #e3c271}
+.gap{grid-column:6;grid-row:1/5;display:flex;align-items:center;justify-content:center;color:#b9bec5;font-size:11px;writing-mode:vertical-rl}
+.fnrow{grid-column:1/13;display:grid;grid-template-columns:repeat(11,1fr);gap:5px;margin-top:4px}
+.palette{display:flex;flex-wrap:wrap;gap:5px;max-width:940px}
+.pitem{border:1px solid var(--line);border-radius:5px;background:#fff;padding:3px 7px;cursor:grab;font:12px ui-monospace,monospace}
+.pitem.ini{background:var(--ini)}.pitem small{color:var(--mut);margin-left:4px}
+.pitem.paint{outline:2px solid var(--sel)}
+.pitem:active{cursor:grabbing}
+.tables{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:940px}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left}
+th{background:#eef0f3;cursor:pointer;position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.placed{cursor:pointer}tr.placed:hover{background:var(--hot)}
+.scroll{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+@media(max-width:760px){.tables{grid-template-columns:1fr}.gap{display:none}.board{grid-template-columns:repeat(5,1fr) repeat(6,1fr)}.fnrow{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body>
+<h1>梅惠客拼·鍵盤調整器</h1>
+<p class="note">頻率＝站上客家話綜合詞表的按鍵字串出現次數，套甲 ×4、乙 ×3、丙 ×2、未標 ×1；聲母、介音、韻尾等所有位置都計入，ng 不拆成 n+g。鍵格左上角是 26 鍵盤的鍵位名，依 QWERTY 順序逐格排列（q w e r t…／a s d…／z x c…／1-0／符號），與鍵上放的客拼無關。右上角橘色標記是定稿鍵寬：n / ng / d / g 為 1.5 格、i / u 為 1.5 格；左緣黃線表示該鍵前留 0.5 格空。拖曳交換兩鍵，或先點調色盤上的字再點鍵格替換；調整完可下載含變寬鍵的 Trime 補丁與 keymap。</p>
+<div class="bar">
+  <button id="reset">還原</button>
+  <button id="del">刪除選取的鍵</button>
+  <button id="dlYaml" class="primary">下載 trime.custom.yaml</button>
+  <button id="dlJson">下載 keymap.json</button>
+  <span class="note">聲母、韻母可放任意格；點格選取、Delete 鍵或雙擊可清除；下排功能鍵固定。</span>
+</div>
+<div class="metrics" id="metrics"></div>
+<div class="warn" id="warn"></div>
+<div class="board" id="board"></div>
+<div class="fnrow" id="fnrow"></div>
+<h2>調色盤（點一下再點鍵格即可替換）</h2>
+<div class="bar"><span class="note">聲母</span></div><div class="palette" id="palIni"></div>
+<div class="bar"><span class="note">韻母</span></div><div class="palette" id="palFin"></div>
+<h2>詞表頻率（點表頭排序）</h2>
+<div class="tables">
+  <div><div class="scroll"><table id="tabIni"><thead><tr><th>聲母</th><th class="n">次數</th><th>26鍵位</th></tr></thead><tbody></tbody></table></div></div>
+  <div><div class="scroll"><table id="tabFin"><thead><tr><th>韻母</th><th class="n">次數</th><th class="n">按數</th><th>26鍵位</th></tr></thead><tbody></tbody></table></div></div>
+</div>
+<script>
+const D={"schema":"meihui_hakka","encoding":"通用客拼，不打聲調；每鍵送出 out 字串","initials":[["v",1413.0],["f",1876.0],["t",3605.0],["h",3376.0],["sh",3248.0],["s",4069.0],["d",11002.0],["n",10907.0],["l",4776.0],["zh",2181.0],["z",4718.0],["g",11888.0],["ng",11828.0],["b",4820.0],["ch",1600.0],["c",2877.0],["k",2019.0],["m",6210.0],["p",2005.0]],"finals":[["au",3946.0],["iau",1333.0],["eu",1666.0],["ai",1803.0],["iai",40.0],["uai",153.0],["a",21408.0],["ia",4508.0],["ua",499.0],["ii",3039.0],["i",32061.0],["e",8464.0],["ie",2865.0],["ue",37.0],["ui",1347.0],["u",17271.0],["iui",0.0],["iu",2324.0],["oi",1885.0],["o",11964.0],["ioi",4.0],["io",1775.0],["uo",519.0],["am",1545.0],["iam",692.0],["im",434.0],["em",157.0],["an",4659.0],["uan",202.0],["in",2326.0],["en",3080.0],["ien",2066.0],["uen",0.0],["ang",2837.0],["iang",768.0],["uang",116.0],["un",3523.0],["iun",543.0],["on",4392.0],["ion",1061.0],["uon",195.0],["ung",2159.0],["iung",332.0],["ong",3169.0],["iong",996.0],["uong",138.0],["m",2589.0],["ng",8318.0],["ab",1393.0],["iab",483.0],["ib",266.0],["eb",140.0],["ad",1031.0],["uad",54.0],["id",2087.0],["ed",1731.0],["ied",691.0],["ued",13.0],["ag",1791.0],["iag",306.0],["uag",6.0],["ud",705.0],["iud",0.0],["od",619.0],["iod",7.0],["ug",1252.0],["iug",228.0],["og",1977.0],["iog",589.0]],"finalCounts":{"au":3946.0,"iau":1333.0,"eu":1666.0,"ai":1803.0,"iai":40.0,"uai":153.0,"a":21408.0,"ia":4508.0,"ua":499.0,"ii":3039.0,"i":32061.0,"e":8464.0,"ie":2865.0,"ue":37.0,"ui":1347.0,"u":17271.0,"iui":0.0,"iu":2324.0,"oi":1885.0,"o":11964.0,"ioi":4.0,"io":1775.0,"uo":519.0,"am":1545.0,"iam":692.0,"im":434.0,"em":157.0,"an":4659.0,"uan":202.0,"in":2326.0,"en":3080.0,"ien":2066.0,"uen":0.0,"ang":2837.0,"iang":768.0,"uang":116.0,"un":3523.0,"iun":543.0,"on":4392.0,"ion":1061.0,"uon":195.0,"ung":2159.0,"iung":332.0,"ong":3169.0,"iong":996.0,"uong":138.0,"m":2589.0,"ng":8318.0,"ab":1393.0,"iab":483.0,"ib":266.0,"eb":140.0,"ad":1031.0,"uad":54.0,"id":2087.0,"ed":1731.0,"ied":691.0,"ued":13.0,"ag":1791.0,"iag":306.0,"uag":6.0,"ud":705.0,"iud":0.0,"od":619.0,"iod":7.0,"ug":1252.0,"iug":228.0,"og":1977.0,"iog":589.0},"finalEventCounts":{"in":638,"ii":824,"e":427,"ue":7,"ag":403,"ia":242,"un":310,"ang":529,"ad":267,"og":373,"iau":359,"eb":37,"iong":270,"ieb":2,"uang":30,"u":599,"i":1167,"ong":552,"iog":156,"ung":497,"ai":436,"ed":283,"o":717,"id":568,"ug":273,"ud":194,"oi":508,"a":1146,"ua":23,"ab":247,"ien":558,"iam":190,"iu":417,"en":273,"uong":36,"iab":131,"au":705,"iang":206,"on":294,"an":468,"im":115,"iag":81,"eu":444,"am":233,"ui":364,"ied":189,"m":121,"od":160,"iun":56,"em":44,"ion":18,"uo":90,"eng":1,"uad":16,"uai":41,"iug":62,"ng":40,"uon":16,"iung":89,"io":32,"ie":28,"iai":11,"ib":72,"uan":24,"ioi":1,"uag":2,"ued":4,"iod":2,"uog":1,"ei":1},"iniTotal":17720,"layout":{"left":["s","h","l","p","ch","z","ng","d","m","sh","c","g","n","b","zh","ia","k","t","f","v"],"right":["ai","an","oi","ung","eu","iu","e","u","i","a","o","ii","ong","id","au","in","ien","ang","on","ui","ag","og","iau","ed"]},"widths":{"ng":1.5,"d":1.5,"g":1.5,"n":1.5,"i":1.5,"u":1.5},"gaps":{"1":{"before":"d","w":0.5},"2":{"before":"n","w":0.5}},"align":{"i":"l","u":"r"}};
+const CODAS=['m','n','ng','b','d','g'];
+const INIS=D.initials.map(x=>x[0]), FINS=D.finals.map(x=>x[0]);
+const IC=Object.fromEntries(D.initials), FC=Object.fromEntries(D.finals), EC=D.finalEventCounts;
+// 44 格依 QWERTY 順序逐格標註：q w e r t y u i o p / a s d f g h j k l / z x c v b n m / 1-0 / 符號
+const KEYSEQ=('qwertyuiopasdfghjklzxcvbnm1234567890').split('').concat(['-','=','[',']','\\',';',"'",',']);
+const slotLabel=(side,idx)=>{const r=side==='L'?Math.floor(idx/5):Math.floor(idx/6),c=side==='L'?idx%5:idx%6;
+  return KEYSEQ[r*11+(side==='L'?c:5+c)]||'—'};
+const FN=[['退格','BackSpace'],['清空','Escape'],['分隔',"'"],['空格','space'],['Return','Return'],['26鍵','Keyboard_qwerty26']];
+let left=D.layout.left.slice(), right=D.layout.right.slice();
+let sel=null, paint=null, drag=null;
+const $=id=>document.getElementById(id);
+const posName=i=>({side:i<20?'左':'右',row:Math.floor((i<20?i:i-20)/(i<20?5:6))+1,col:(i<20?i:i-20)%(i<20?5:6)+1});
+function cellId(side,idx){return side==='L'?'L'+idx:'R'+idx}
+function taps(f,keys){const best=Array(f.length+1).fill(99);best[0]=0;
+  for(let i=0;i<f.length;i++){if(best[i]===99)continue;for(const k of keys){if(f.startsWith(k,i))best[i+k.length]=Math.min(best[i+k.length],best[i]+1)}}
+  return best[f.length];}
+function keysNow(){const ks=[...left,...right].filter(v=>v&&(CODAS.includes(v)||FINS.includes(v)));return [...new Set(ks)]}
+function stats(){const ks=keysNow(),fw=EC;
+  let total=0,sum=0,dist={1:0,2:0,3:0},worst=[];
+  for(const f of FINS){const n=fw[f]||0,t=taps(f,ks);total+=n;sum+=n*t;dist[t]=(dist[t]||0)+n;if(t>1&&n)worst.push([f,n,t])}
+  worst.sort((a,b)=>b[1]-a[1]);
+  const all=[...left,...right].filter(Boolean);
+  const missing=CODAS.filter(c=>!all.includes(c));
+  const missIni=INIS.filter(i=>!all.includes(i));
+  return {avg:sum/total,dist,distPct:Object.fromEntries([1,2,3].map(k=>[k,(100*(dist[k]||0)/total).toFixed(1)])),perSyl:(D.iniTotal+sum)/D.iniTotal,missing,missIni,worst};
+}
+function renderMetrics(){const s=stats();
+  $('metrics').innerHTML=`<div class="metric">韻母平均按數<b>${s.avg.toFixed(2)}</b></div>`+
+    `<div class="metric">每音節平均<b>${s.perSyl.toFixed(2)}</b></div>`+
+    `<div class="metric">一鍵<b>${s.distPct[1]}%</b></div><div class="metric">兩鍵<b>${s.distPct[2]}%</b></div>`+
+    `<div class="metric">三鍵以上<b>${s.distPct[3]}%</b></div>`;
+  let w=[];if(s.missing.length)w.push('左半缺少韻尾鍵：'+s.missing.join(' '));
+  if(s.missIni.length)w.push('左半缺少聲母：'+s.missIni.join(' '));
+  if(w.length)w.push('最多兩鍵的韻母：'+s.worst.filter(x=>x[2]>2).map(x=>x[0]).join(' '));
+  $('warn').textContent=w.length?'⚠ '+w.join('；'):'';
+}
+function makeCell(side,idx,val,cls){const e=document.createElement('div');
+  const kind=cls==='fn'?'fn':(val&&INIS.includes(val)?'ini':'fin');
+  e.className='cell '+kind+(sel&&sel.side===side&&sel.idx===idx?' selected':'');
+  e.draggable=cls!=='fn';e.dataset.side=side;e.dataset.idx=idx;
+  const k=document.createElement('div');k.className='k';k.textContent=val||'·';e.appendChild(k);
+  if(cls!=='fn'){const f=document.createElement('div');f.className='f';f.textContent=(val?((INIS.includes(val)?IC:FC)[val]||0):0)+' 次';e.appendChild(f);
+    const p=document.createElement('div');p.className='pos';p.textContent=slotLabel(side,idx);e.appendChild(p);
+    if(val&&D.widths[val]>1){const w=document.createElement('div');w.className='wd';w.textContent=D.widths[val]+'×';e.appendChild(w)}
+    const r=side==='L'?Math.floor(idx/5):Math.floor(idx/6);
+    if(side==='L'&&D.gaps[r]&&val===D.gaps[r].before)e.classList.add('gapmark');}
+  e.addEventListener('click',()=>clickCell(side,idx,cls));
+  e.addEventListener('dblclick',()=>{if(cls==='fn')return;if(side==='L')left[idx]=null;else right[idx]=null;sel=null;render()});
+  e.addEventListener('dragstart',ev=>{if(cls==='fn')return ev.preventDefault();drag={side,idx};ev.dataTransfer.effectAllowed='move'});
+  e.addEventListener('dragover',ev=>{if(cls==='fn'||!drag)return;ev.preventDefault();e.classList.add('drop')});
+  e.addEventListener('dragleave',()=>e.classList.remove('drop'));
+  e.addEventListener('drop',ev=>{if(cls==='fn'||!drag)return;ev.preventDefault();e.classList.remove('drop');swap(drag,{side,idx});drag=null;render()});
+  return e;}
+function clickCell(side,idx,cls){if(cls==='fn')return;
+  if(paint){if(side==='L')left[idx]=paint;else right[idx]=paint;paint=null;sel=null;render();return}
+  if(!sel){sel={side,idx};render();return}
+  if(sel.side===side&&sel.idx===idx){sel=null;render();return}
+  swap(sel,{side,idx});sel=null;render();}
+function swap(a,b){const get=x=>x.side==='L'?left:right, ga=get(a),gb=get(b);const t=ga[a.idx];ga[a.idx]=gb[b.idx];gb[b.idx]=t}
+function render(){const board=$('board');board.innerHTML='';
+  for(let r=0;r<4;r++){for(let c=0;c<5;c++)board.appendChild(makeCell('L',r*5+c,left[r*5+c],'ini'));
+    for(let c=0;c<6;c++)board.appendChild(makeCell('R',r*6+c,right[r*6+c],'fin'))}
+  const gap=document.createElement('div');gap.className='gap';gap.textContent='聲母 ｜ 韻母';board.appendChild(gap);
+  const fn=$('fnrow');fn.innerHTML='';FN.forEach(([l])=>{const e=makeCell('F',0,l,'fn');fn.appendChild(e)});
+  buildPalette();renderMetrics();renderTables();}
+function buildPalette(){for(const [box,list,side] of [['palIni',INIS,'L'],['palFin',FINS,'R']]){
+  const el=$(box);el.innerHTML='';list.forEach(v=>{const b=document.createElement('div');b.className='pitem '+(side==='L'?'ini':'')+(paint===v?' paint':'');
+    b.draggable=true;b.innerHTML=v+'<small>'+((side==='L'?IC:FC)[v]||0)+'</small>';
+    b.addEventListener('click',()=>{paint=paint===v?null:v;sel=null;render()});
+    b.addEventListener('dragstart',ev=>{drag={paint:v,side};ev.dataTransfer.effectAllowed='copy'});
+    el.appendChild(b)})}
+  // 調色盤拖到鍵格：覆寫 drop 行為
+  document.querySelectorAll('.cell').forEach(c=>{c.addEventListener('drop',ev=>{if(drag&&drag.paint){ev.preventDefault();ev.stopPropagation();
+    if(c.dataset.side==='L')left[+c.dataset.idx]=drag.paint;else right[+c.dataset.idx]=drag.paint;drag=null;render()}},true)});
+}
+function where(v){if(!v)return '—';const i=left.indexOf(v),j=right.indexOf(v);
+  if(i>=0)return slotLabel('L',i);if(j>=0)return slotLabel('R',j);return '—'}
+const sortState={tabIni:{col:1,dir:-1},tabFin:{col:1,dir:-1}};
+function renderTables(){const s=stats();
+  const fill=(id,list0,counts,withTaps)=>{const st=sortState[id];const list=list0.slice().sort((a,b)=>{
+      const av=[a,counts[a]||0,taps(a,keysNow()),where(a)][st.col],bv=[b,counts[b]||0,taps(b,keysNow()),where(b)][st.col];
+      return (av<bv?-1:av>bv?1:0)*st.dir});
+    const tb=$(id).querySelector('tbody');tb.innerHTML='';
+    for(const v of list){const tr=document.createElement('tr');if(where(v)!=='—')tr.className='placed';
+      tr.innerHTML=`<td>${v||'（零聲母）'}</td><td class="n">${counts[v]||0}</td>`+(withTaps?`<td class="n">${taps(v,keysNow())}</td>`:'')+`<td>${where(v)}</td>`;
+      if(tr.className)tr.addEventListener('click',()=>{const i=left.indexOf(v),j=right.indexOf(v);sel=i>=0?{side:'L',idx:i}:{side:'R',idx:j};paint=null;render();
+        document.querySelector('.cell.selected')?.scrollIntoView({block:'center'})});
+      tb.appendChild(tr)}};
+  fill('tabIni',INIS,IC,false);fill('tabFin',FINS,FC,true);
+  for(const id of ['tabIni','tabFin']){const ths=$(id).querySelectorAll('th');ths.forEach((th,c)=>{th.onclick=()=>{const st=sortState[id];st.dir=st.col===c?-st.dir:(c===0?1:-1);st.col=c;renderTables()}})}}
+function q(s){return '"'+s.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"'}
+const FNA={'退格':'backspace','清空':'clear','分隔':'separator','空格':'space','Return':'enter','26鍵':'qwerty'};
+const FNW={'退格':14,'清空':14,'分隔':14,'空格':30,'Return':16,'26鍵':12};
+const FNCLICK=Object.fromEntries(FN);
+function scaleCells(cells,target){const t=cells.reduce((s,c)=>s+c.w,0)||1;cells.forEach(c=>c.w=Math.round(c.w*target/t*100)/100)}
+// 與 gen.py build_cells 同規則：定稿寬鍵、留空、左右半各自正規化
+function buildCells(){const out=[];
+  for(let r=0;r<4;r++){let L=[],R=[];
+    for(let c=0;c<5;c++){const v=left[r*5+c];
+      if(D.gaps[r]&&v===D.gaps[r].before)L.push({g:true,w:D.gaps[r].w});
+      if(v)L.push({k:v,o:v,w:D.widths[v]||1,t:INIS.includes(v)?'ini':'fin',a:D.align[v]});
+      else L.push({g:true,w:1});}
+    for(let c=0;c<6;c++){const v=right[r*6+c];
+      if(v)R.push({k:v,o:v,w:D.widths[v]||1,t:'fin',a:D.align[v]});else R.push({g:true,w:1});}
+    scaleCells(L,45.5);scaleCells(R,54.5);out.push(L.concat(R));}
+  const F=FN.map(([l])=>({k:l,f:FNA[l],w:FNW[l],t:'fn'}));scaleCells(F,100);out.push(F);
+  return out;}
+function yaml(){const lines=['# Rime trime.custom.yaml','# 由 keyboard-editor.html 匯出；標準梅惠客拼，每鍵送出 out 字串。',
+  '# 定稿鍵寬：n / ng / d / g 各 1.5 格且中間留空；i 向左、u 向右延伸各 1.5 格。','patch:',
+  '  "preset_keyboards/'+D.schema+'":','    name: 梅惠客拼·單屏','    author: 薪典 c.syndict','    ascii_mode: 0','    ascii_keyboard: qwerty','    label_transform: none','    width: 10','    height: 50','    keys:'];
+  for(const row of buildCells())for(const c of row){
+    if(c.g)lines.push(`      - {width: ${c.w}}`);
+    else if(c.t==='fn'){const v=c.f==='separator'?q(FNCLICK[c.k]):FNCLICK[c.k];lines.push(`      - {label: ${q(c.k)}, click: ${v}, width: ${c.w}}`)}
+    else lines.push(`      - {label: ${q(c.k)}, click: ${q(c.o)}, width: ${c.w}}`);}
+  lines.push('  "preset_keys/Keyboard_qwerty26":','    label: "26鍵"','    send: Eisu_toggle','    select: qwerty','  "preset_keys/Keyboard_meihui":','    label: "客拼"','    send: Eisu_toggle',`    select: ${D.schema}`,'  "preset_keyboards/qwerty/keys/@31/click": Keyboard_meihui');
+  return lines.join('\n')+'\n';}
+function jsonText(){const rows=[];  for(let r=0;r<4;r++)rows.push({left:Array.from({length:5},(_,c)=>{const v=left[r*5+c];return v?{label:v,out:v,weight:IC[v]||FC[v]||0,cls:INIS.includes(v)?'initial':'body'}:null}).filter(Boolean),
+  right:Array.from({length:6},(_,c)=>{const v=right[r*6+c];return v?{label:v,out:v,weight:FC[v]||IC[v]||0,cls:INIS.includes(v)?'initial':'body'}:null}).filter(Boolean)});
+  rows.push({left:[],right:FN.map(([l])=>({label:l,action:FNA[l]}))});
+  const finalKeys=[...new Set([...right,...left].filter(v=>v&&FINS.includes(v)))].sort();
+  return JSON.stringify({schema:D.schema,encoding:D.encoding,separator:"'",rows,finalKeys,widths:D.widths,gaps:D.gaps,cells:buildCells(),pressStats:stats()},null,2);}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function delSel(){if(!sel)return;if(sel.side==='L')left[sel.idx]=null;else right[sel.idx]=null;sel=null;render()}
+$('reset').onclick=()=>{left=D.layout.left.slice();right=D.layout.right.slice();sel=null;paint=null;render()};
+$('del').onclick=delSel;
+document.addEventListener('keydown',ev=>{if(ev.key==='Delete'||ev.key==='Backspace'){ev.preventDefault();delSel()}});
+$('dlYaml').onclick=()=>download('trime.custom.yaml',yaml());
+$('dlJson').onclick=()=>download('keymap.json',jsonText());
+render();
+</script>
+</body>
+</html>
