@@ -1,19 +1,20 @@
 # 梅惠客家話 Rime 方案
 
-梅惠客家話 Rime 輸入方案，用通用客拼（不打聲調），附安卓版「客文輸入法」（下載：https://www.syndict.com/shuru/ ）。
+梅惠客家話 Rime 輸入方案，用通用客拼（不打聲調），附安卓版“客文輸入法”（下載：https://www.syndict.com/shuru/ ）。
 
-- **拼音**：可參考本倉庫的《通用客拼》`syndict-hakka-general-pinyin-2021.pdf` 及 https://syndict.com/bpmf
-- **方言詞**：來自梅惠客家話詞表（Meizhou–Huizhou Hakka Wordlist），全表見 https://zenodo.org/records/24754884
-- **授權**：程式碼 MIT，詞表資料 CC BY-SA 4.0，分開聲明，見文末「授權」。
+- **拼音**：可參考本倉庫的《通用客拼》`syndict-hakka-general-pinyin-2021.pdf` 及 https://syndict.com/bpmf。
+- **方言詞**：來自梅惠客家話詞表（Meizhou–Huizhou Hakka Wordlist），網站實時更新，歷史見 https://zenodo.org/records/24754884。
+- **方言**：內測版可依聲韻選擇腔調，此公開版詞表使用梅惠參考音（音系：https://syndict.com/bpmf?s=kejia）。
+- **授權**：程式碼 MIT，詞表資料 CC BY-SA 4.0，分開聲明，見文末“授權”。
 
 ## 編碼
 
-**通用客拼，不打聲調。** 任何 26 鍵鍵盤都能直接輸入，例如「我」打 `ngai`、「水」打 `shui`。
+**通用客拼，不打聲調。** 任何 26 鍵鍵盤都能直接輸入，例如“我”打 `ngai`、“水”打 `shui`。
 自訂鍵盤與 26 鍵使用同一套拼音和詞庫，可隨時互換。
 
 ## 安裝
 
-把 `dist/` 裏 `meihui_hakka*` 四個檔案複製到 Rime 使用者目錄，重新部署，再選「梅惠客家話」。
+把 `dist/` 裏 `meihui_hakka*` 四個檔案複製到 Rime 使用者目錄，重新部署，再選“梅惠客家話”。
 
 - macOS：`~/Library/Rime/`
 - Windows：`%APPDATA%\Rime\`
@@ -59,7 +60,7 @@
 
 ## 審核
 
-多音字暫取詞表加權較高的讀音，**尚未完成人工審音**。
+多音字暫取詞表加權較高的讀音、按釋義自動判斷，**尚未完成人工審音**。
 先審 `report/多音字待審.tsv`；每一筆自動注音可在 `report/自動注音明細.tsv` 追溯。
 無多音字候選也不等於讀音已被人工確認，只是目前資料能自動組合。
 
