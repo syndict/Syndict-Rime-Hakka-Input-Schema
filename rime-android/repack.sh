@@ -24,14 +24,14 @@ for f in "$BT/zipalign" "$BT/apksigner" "$KS" "$APK"; do
   [ -e "$f" ] || { echo "缺少 $f"; exit 1; }
 done
 
-# 方案（含各腔調，快捷鍵寫在各方案裏）、詞庫、授權；gen.py 產生多少個方案就帶多少個
-FILES=($(cd "$DIST" && ls meihui_hakka*.schema.yaml) meihui_hakka.dict.yaml meihui_hakka_site.dict.yaml meihui_hakka_auto.dict.yaml meihui_accent.yaml $(cd "$DIST" && ls lua/meihui_accent_*.lua) LICENSE-luna-pinyin.txt)
+# 方案（客家話 26 鍵／自定義鍵盤、普通話）、詞庫、普通話旁注表、Lua、授權；gen.py 產生多少個方案就帶多少個
+FILES=($(cd "$DIST" && ls meihui_*.schema.yaml) meihui_hakka.dict.yaml meihui_hakka_site.dict.yaml meihui_hakka_auto.dict.yaml meihui_putong_note.txt $(cd "$DIST" && ls lua/meihui_*.lua) LICENSE-luna-pinyin.txt)
 
 echo "[1/5] 生成主題、同步 dist → user/、apk-assets/"
 python3 "$HERE/theme/build_theme.py"
 # dist 已沒有的腔調方案（組合改過）從 user/、apk-assets/ 和 checksums 清掉
 for d in "$HERE/user" "$ASSETS/shared"; do
-  for f in "$d"/meihui_hakka*.schema.yaml; do
+  for f in "$d"/meihui_*.schema.yaml "$d"/meihui_accent.yaml; do   # meihui_accent.yaml 12-05 撤（i／r 改存設定）
     [ -e "$f" ] && [ ! -e "$DIST/$(basename "$f")" ] && rm -f -- "$f"
   done
 done
@@ -83,7 +83,7 @@ rm -f "$HERE/meihui_hakka_trime_config.zip"
 echo "[4/5] 換入 APK 資產、對齊"
 cp "$APK" "$WORK/unsigned.apk"
 zip -q -d "$WORK/unsigned.apk" 'META-INF/MEIHUI.SF' 'META-INF/MEIHUI.RSA' 'META-INF/MANIFEST.MF' || true   # apktool 剛重打的包沒有舊簽名，刪不到不算錯
-zip -q -d "$WORK/unsigned.apk" 'assets/shared/meihui_hakka*.schema.yaml' || true   # 舊腔調方案先刪，下面再放進當前這批
+zip -q -d "$WORK/unsigned.apk" 'assets/shared/meihui_*.schema.yaml' 'assets/shared/meihui_accent.yaml' || true   # 舊方案先刪，下面再放進當前這批
 (cd "$HERE/apk-assets" && zip -q -X "$WORK/unsigned.apk" assets/checksums.json assets/rime/trime.custom.yaml assets/rime/default.custom.yaml assets/shared/trime.yaml \
   $(for f in "${FILES[@]}"; do echo "assets/shared/$f"; done))
 "$BT/zipalign" -f -p 4 "$WORK/unsigned.apk" "$WORK/aligned.apk"
