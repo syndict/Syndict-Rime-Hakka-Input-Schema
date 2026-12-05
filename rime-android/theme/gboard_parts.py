@@ -26,7 +26,7 @@ def tool_bar():
     return f"""# 候選欄工具條（無編碼時顯示；仿 Gboard）：
 # 由左到右＝設置、emoji、光標左右移動（兩格寬的一組，按住連續移動）、剪貼板、收起鍵盤，均勻鋪滿。
 # Trime 3.3.13：primary_button 固定在最左；buttons 第 1 個固定在最右，其餘從右向左排。
-# 原本的簡繁、全半角、編輯鍵盤按鈕都撤掉。⚙ 點進腔調設置、長按開 App 設定。
+# 原本的簡繁、全半角、編輯鍵盤按鈕都撤掉。⚙ 點開設置頁（腔調、客家話鍵盤、App 設置），長按直接開 App 設置。
 tool_bar:
   button_spacing: 0 # 間距為 0，靠各鈕平分寬度做出等距
   button_font: iconfont.ttf
@@ -43,8 +43,8 @@ tool_bar:
       style: "ic@cog_outline"
       normal: candidate_text_color
       padding: 15
-    action: Keyboard_accent # 點＝腔調設置（12-05 用戶定：腔調要好找，原本只藏在空格長按）
-    long_press_action: Settings # 長按＝輸入法 App 設定
+    action: Keyboard_settings # 點＝設置頁 meihui_settings（⚙ 是整個輸入法的設置選單，腔調只是其中一項）
+    long_press_action: Settings # 長按＝輸入法 App 設置
   hide_button: &hide_button
     size: [{EDGE_WIDTH}, {h}]
     background: *bar_bg

@@ -1,5 +1,6 @@
-# 方案清單。由 gen.py 生成。
+# 方案清單。由 gen.py 生成。第一個是默認。
 patch:
   schema_list:
     - schema: meihui_hakka
-    - schema: meihui_hakka_r
+    - schema: meihui_hakka_k
+    - schema: meihui_putong

@@ -49,9 +49,12 @@ SYNDICT = {
     10: "333333",  # 候選高亮
     11: "6A6A6A",  # 功能鍵按下
 }
-# 回車鍵默認字「Enter」字大撐出膠囊鍵（模擬器實測），改成 Gboard 式的 ↵；發送、搜索等照舊。
-text, hit = re.subn(r"(\n    default: )Enter(\s)", r"\g<1>↵\g<2>", text, count=1)
-assert hit == 1, "找不到 enter_labels 的 default"
+# 回車鍵：全部換 Material 圖標（仿 Gboard：默認 ↵ 圖標，發送、搜索、前往、完成各自的圖標）。
+ENTER_ICONS = {"go": "arrow_right", "done": "check", "next": "arrow_right", "pre": "arrow_left",
+               "search": "magnify", "send": "send_outline", "default": "keyboard_return"}
+for k, icon in ENTER_ICONS.items():
+    text, hit = re.subn(rf"(\n    {k}:\s+)\S+", rf"\g<1>ic@{icon}", text, count=1)
+    assert hit == 1, f"找不到 enter_labels 的 {k}"
 
 # 仿 Gboard 的頂欄、emoji 頁、符號頁（見 gboard_parts.py）：整段替換底本。
 import gboard_parts as gp

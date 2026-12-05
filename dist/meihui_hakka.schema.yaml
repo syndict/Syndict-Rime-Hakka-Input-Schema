@@ -1,7 +1,6 @@
 # Rime schema
 # encoding: utf-8
 #
-# 梅惠客家話：明月詞表自動注音＋薪典梅惠綜合詞表。
 # 由 gen.py 生成；修改請改產生器，不要只改本檔。
 
 schema:
@@ -11,9 +10,13 @@ schema:
   author:
     - 薪典 c.syndict
   description: |
+    梅惠客家話：明月詞表自動注音＋薪典梅惠綜合詞表。
     通用客拼，不打聲調，任何 26 鍵鍵盤都能直接輸入。
     各腔調共用同一份詞庫和拼音表，按使用者目錄 meihui_accent.txt 的設定篩候選、顯示注音；
     按鍵盤頂欄的 ⚙（或長按空格）可設置。
+  dependencies:
+    - meihui_hakka_k
+    - meihui_putong
 
 switches:
   - name: ascii_mode
@@ -28,9 +31,9 @@ switches:
 
 engine:
   processors:
+    - lua_processor@*meihui_accent_processor
     - ascii_composer
     - recognizer
-    - lua_processor@*meihui_accent_processor
     - key_binder
     - speller
     - punctuator
@@ -84,7 +87,7 @@ speller:
     # 街界皆：giai → gai／ge
     - derive/^giai$/gai/
     - derive/^giai$/ge/
-    # 一姨影讀 r：ia → ra、i → ri（只在 meihui_hakka_r 生效）
+    # 一姨影讀 r：ia → ra、i → ri（腔調設定 r＝1 時 Lua 才放行、注音顯示 r）
     - derive/^i([aeo])/r$1/
     - derive/^i/ri/
     # 魚（自成音節的 ng）都能打 n
@@ -94,7 +97,7 @@ speller:
 
 translator:
   dictionary: meihui_hakka
-  # 兩個方案共用同一份拼音表
+  # 各方案共用同一份拼音表
   prism: meihui_hakka
   # 注音＝詞庫碼，Lua 靠它篩候選，詞再長也要帶
   spelling_hints: 30
@@ -113,6 +116,5 @@ key_binder:
       - key_bindings:/paging_with_minus_equal
       - key_bindings:/paging_with_comma_period
       - key_bindings:/numbered_mode_switch
-      - meihui_accent:/accent_switch
 recognizer:
   import_preset: default

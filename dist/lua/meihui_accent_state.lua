@@ -1,6 +1,6 @@
--- 梅惠客拼腔調設定：存使用者目錄 meihui_accent.txt。由 gen.py 生成。
+-- 梅惠客拼設定（腔調、r、鍵盤）：存使用者目錄 meihui_accent.txt；梅惠音→本腔讀音的換算也在這裏。由 gen.py 生成。
 local M = {}
-local KEYS = {"s", "a", "m", "n", "i", "u", "e", "c", "j"}
+local KEYS = {"s", "a", "m", "n", "i", "u", "e", "c", "j", "r", "k"}
 M.CHORDS = {
   {"Control+Shift+F1", "s", 0},
   {"Control+Shift+F2", "s", 1},
@@ -22,8 +22,16 @@ M.CHORDS = {
   {"Control+Alt+F6", "c", 2},
   {"Control+Alt+F7", "j", 0},
   {"Control+Alt+F8", "j", 1},
-  {"Control+Alt+F9", "j", 2}
+  {"Control+Alt+F9", "j", 2},
+  {"Control+Alt+F10", "r", 0},
+  {"Control+Alt+F11", "r", 1},
+  {"Control+Alt+F12", "k", 0},
+  {"Shift+Alt+F1", "k", 1},
+  {"Shift+Alt+F2", "mode", "hakka"},
+  {"Shift+Alt+F3", "mode", "putong"}
 }
+M.HAKKA = {[0] = "meihui_hakka", [1] = "meihui_hakka_k"}
+M.PUTONG = "meihui_putong"
 
 local function path()
   return rime_api.get_user_data_dir() .. "/meihui_accent.txt"
@@ -53,6 +61,41 @@ function M.set(k, v)
     for _, kk in ipairs(KEYS) do f:write(kk .. "=" .. o[kk] .. "\n") end
     f:close()
   end
+end
+
+-- 梅惠音（詞庫碼，豪韻記作 ao）→ 本腔讀音
+function M.transform(syl, o)
+  local x = syl
+  local chao = x:match("^[zcs]hau$") ~= nil   -- 朝超燒（先記下，s 題會把 zh 併成 z）
+  if o.s == 1 then
+    x = x:gsub("^([zcs])hi$", "%1i"):gsub("^([zcs])h", "%1")
+  elseif o.s == 2 then
+    x = x:gsub("^([zcs])hi$", "%1ii"):gsub("^([zcs])h", "%1")
+  end
+  x = x:gsub("ao$", o.a == 1 and "o" or "au")
+  if o.m == 1 then
+    x = x:gsub("am$", "ang"):gsub("ab$", "ag"):gsub("([ie])m$", "%1n"):gsub("([ie])b$", "%1d")
+  end
+  if o.n == 1 then
+    x = x:gsub("ien$", "ian"):gsub("ied$", "iad")
+  end
+  if o.i == 1 then x = x:gsub("ii$", "u") end
+  if o.u == 1 then x = x:gsub("^([bpmfv])ui$", "%1i") end
+  if o.e == 1 and x:sub(-2) == "eu" and x:sub(-3, -3) ~= "i" then x = x:sub(1, -3) .. "ei" end
+  if chao and o.c > 0 then x = x:sub(1, -3) .. (o.c == 1 and "eu" or "ei") end
+  if x == "giai" then
+    if o.j == 1 then x = "gai" elseif o.j == 2 then x = "ge" end
+  end
+  return x
+end
+
+-- 一姨影讀 r 的腔調：注音顯示 r
+function M.display(x, r)
+  if r and x:sub(1, 1) == "i" then
+    if x:match("^i[aeo]") then return "r" .. x:sub(2) end
+    return "r" .. x
+  end
+  return x
 end
 
 return M
