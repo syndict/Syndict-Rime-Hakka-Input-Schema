@@ -38,7 +38,7 @@
 - 🌐（，左邊）彈出系統“選擇輸入法”框，長按直接切回上一個輸入法。
 - 滑動：字母鍵、分隔鍵往上滑＝長按（出同一個數字／符號）；⌫ 往左滑清空正在打的拼音。空格左右滑動移光標已寫進配置，但 2026-12-04 模擬器實測不生效，待查。
 - 頂欄（沒在打字時）由左到右：⚙ 設置頁（腔調設置、客家話鍵盤 26 鍵／自定義、輸入法 App 設置；長按直接開 App 設置）、emoji、◀▶ 光標左右移動（按住連續移動）、剪貼板、收起鍵盤，均勻鋪滿。
-- ?123 是九宮格數字鍵盤（長按出大寫數字），裏面“符”進符號頁：仿 Gboard 三排一頁，共三頁（中文標點／英文半角／其他），左下翻頁。按“返回”回到本鍵盤。
+- ?123 是九宮格數字鍵盤（長按出大寫數字），裏面“符”進符號頁：仿 Gboard 三排一頁，共三頁（中文標點／英文半寬／其他），左下翻頁。按“返回”回到本鍵盤。
 - 回車、Shift、退格是圖標；回車圖標隨輸入框變（搜索框放大鏡、發送框紙飛機等）。
 - emoji 面板只有 emoji（Unicode 14.0 全部，不含膚色變體，9 類標籤頁＋最近用過）和顏文字，沒有 GIF、貼紙。
 - 主題底本：SoknyArtemis/Trime_Theme_like_Gboard_Colemak、RzdPai/Trime_Theme（MIT），見 rime-android/theme；配色在 theme/build_theme.py 的 SYNDICT。
@@ -46,9 +46,9 @@
 - 每音節平均約 2.906 下：韻母 22.9% 一鍵、61.8% 兩鍵、14.4% 三鍵。
 - 按鍵次數來自站上客家話綜合詞表，套甲 ×4、乙 ×3、丙 ×2、未標 ×1；聲母、介音、韻尾都計入，ng 不拆成 n+g。
 
-- `keymap.json`：固定鍵位、加權次數及 `cells` 寬度數據，是 APK 與 Trime 的布局來源。
+- `keymap.json`：固定鍵位、加權次數及 `cells` 寬度數據，是 APK 與 Trime 的佈局來源。
 - `rime-android/meihui_hakka_trime.apk`：以官方 Trime 3.3.13／librime 為引擎的整合安裝包，內置本方案、站上梅惠字表、綜合詞表、明月詞庫及指定鍵盤。分詞、候選、詞頻與剩碼續選全部由 Rime 處理，不使用自定義分詞程序；2026-12-04 在 Android 模擬器試過安裝、打字、長按與滑動，**尚未在真手機測試**。
-- `trime.custom.yaml`：同文 Trime 補丁，布局 ID 等於方案 ID，選本方案時自動應用；**尚未在 Trime 真機測試**。
+- `trime.custom.yaml`：同文 Trime 補丁，佈局 ID 等於方案 ID，選本方案時自動應用；**尚未在 Trime 真機測試**。
 - `keyboard.html`：可點擊試打，並切換自定義鍵盤與 26 鍵。
 
 ## 詞庫與排序
@@ -77,7 +77,7 @@
 | 內容 | 授權 |
 |---|---|
 | 代碼：`gen.py`、`make_editor.py`、`*.sh`、鍵盤模板與網頁鍵盤（`*.html`）、`rime-android/` 的腳本、`dist/` 的方案配置（`*.schema.yaml`、`*.custom.yaml`、`lua/`） | MIT（`LICENSE`） |
-| 詞表數據：`data/meihui_forms.tsv`、`data/meihui_char_table.tsv`、`data/hao_chars.txt`、`data/qi_chars.txt`，以及 `dist/*.dict.yaml` 裏由它們產生的讀音；《通用客拼》PDF | CC BY-SA 4.0（`LICENSE-DATA`）。轉用請署名“梅惠客家話詞表 Meizhou–Huizhou Hakka Wordlist, syndict.com, https://zenodo.org/records/24754884”，改編須以相同授權發布 |
+| 詞表數據：`data/meihui_forms.tsv`、`data/meihui_char_table.tsv`、`data/hao_chars.txt`、`data/qi_chars.txt`，以及 `dist/*.dict.yaml` 裏由它們產生的讀音；《通用客拼》PDF | CC BY-SA 4.0（`LICENSE-DATA`）。轉用請署名“薪典（syndict.com）及貢獻者”，改編須以相同授權發布 |
 | 明月拼音詞形：`data/luna_pinyin*.dict.yaml`、`data/essay.txt`，以及 `dist/*.dict.yaml` 的詞形 | LGPL-3.0（`data/LICENSE-luna-pinyin.txt`），來源 rime/rime-luna-pinyin 2024.02.10 |
 | 安卓鍵盤主題底本 `rime-android/theme/*.trime.yaml` | MIT（`rime-android/theme/LICENSE-gboard-theme.txt`） |
 | `rime-android/theme/emoji-test-14.0.txt` | Unicode License v3 |
