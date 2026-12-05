@@ -1,0 +1,486 @@
+{
+  "schema": "meihui_hakka",
+  "encoding": "通用客拼，不打聲調；每鍵送出 out 字串",
+  "separator": "'",
+  "rows": [
+    {
+      "left": [
+        {
+          "cls": "initial",
+          "label": "sh",
+          "out": "sh",
+          "weight": 3259.0
+        },
+        {
+          "cls": "initial",
+          "label": "s",
+          "out": "s",
+          "weight": 4086.0
+        },
+        {
+          "cls": "initial",
+          "label": "l",
+          "out": "l",
+          "weight": 4787.0
+        },
+        {
+          "cls": "initial",
+          "label": "n",
+          "out": "n",
+          "weight": 10945.0
+        },
+        {
+          "cls": "initial",
+          "label": "ng",
+          "out": "ng",
+          "weight": 11860.0
+        }
+      ],
+      "right": [
+        {
+          "cls": "initial",
+          "label": "h",
+          "out": "h",
+          "weight": 3393.0
+        },
+        {
+          "cls": "initial",
+          "label": "m",
+          "out": "m",
+          "weight": 6253.0
+        },
+        {
+          "cls": "initial",
+          "label": "f",
+          "out": "f",
+          "weight": 1885.0
+        },
+        {
+          "cls": "initial",
+          "label": "v",
+          "out": "v",
+          "weight": 1439.0
+        }
+      ]
+    },
+    {
+      "left": [
+        {
+          "cls": "initial",
+          "label": "zh",
+          "out": "zh",
+          "weight": 2203.0
+        },
+        {
+          "cls": "initial",
+          "label": "z",
+          "out": "z",
+          "weight": 4728.0
+        }
+      ],
+      "right": [
+        {
+          "cls": "body",
+          "label": "o",
+          "out": "o",
+          "weight": 12035.0
+        },
+        {
+          "cls": "body",
+          "label": "i",
+          "out": "i",
+          "weight": 32220.0
+        },
+        {
+          "cls": "body",
+          "label": "a",
+          "out": "a",
+          "weight": 21522.0
+        },
+        {
+          "cls": "body",
+          "label": "u",
+          "out": "u",
+          "weight": 17404.0
+        },
+        {
+          "cls": "body",
+          "label": "e",
+          "out": "e",
+          "weight": 8500.0
+        },
+        {
+          "cls": "function",
+          "label": "'",
+          "action": "separator"
+        }
+      ]
+    },
+    {
+      "left": [
+        {
+          "cls": "function",
+          "label": "⇧",
+          "action": "shift"
+        },
+        {
+          "cls": "initial",
+          "label": "ch",
+          "out": "ch",
+          "weight": 1610.0
+        },
+        {
+          "cls": "initial",
+          "label": "c",
+          "out": "c",
+          "weight": 2908.0
+        },
+        {
+          "cls": "initial",
+          "label": "t",
+          "out": "t",
+          "weight": 3621.0
+        },
+        {
+          "cls": "initial",
+          "label": "d",
+          "out": "d",
+          "weight": 11051.0
+        },
+        {
+          "cls": "initial",
+          "label": "g",
+          "out": "g",
+          "weight": 11973.0
+        }
+      ],
+      "right": [
+        {
+          "cls": "initial",
+          "label": "k",
+          "out": "k",
+          "weight": 2030.0
+        },
+        {
+          "cls": "initial",
+          "label": "b",
+          "out": "b",
+          "weight": 4866.0
+        },
+        {
+          "cls": "initial",
+          "label": "p",
+          "out": "p",
+          "weight": 2016.0
+        },
+        {
+          "cls": "function",
+          "label": "⌫",
+          "action": "backspace"
+        }
+      ]
+    },
+    {
+      "left": [],
+      "right": [
+        {
+          "label": "?123",
+          "action": "number"
+        },
+        {
+          "label": "🌐",
+          "action": "ime"
+        },
+        {
+          "label": "，",
+          "action": "comma"
+        },
+        {
+          "label": "中英",
+          "action": "mode"
+        },
+        {
+          "label": "梅惠客家話",
+          "action": "space"
+        },
+        {
+          "label": "。",
+          "action": "period"
+        },
+        {
+          "label": "換行",
+          "action": "enter"
+        }
+      ]
+    }
+  ],
+  "finalKeys": [
+    "a",
+    "e",
+    "i",
+    "o",
+    "u"
+  ],
+  "pressStats": {
+    "avgFinalTaps": 1.906,
+    "avgPerSyllable": 2.906,
+    "finalDist": {
+      "1": 22.9,
+      "2": 61.8,
+      "3": 14.4
+    }
+  },
+  "widths": {
+    "ng": 1.5,
+    "n": 1.5,
+    "a": 1.5,
+    "i": 1.5,
+    "u": 1.5,
+    "m": 1.5,
+    "'": 2.0,
+    "⇧": 1.25,
+    "⌫": 1.25
+  },
+  "gaps": {},
+  "cells": [
+    [
+      {
+        "k": "sh",
+        "o": "sh",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "ini"
+      },
+      {
+        "k": "s",
+        "o": "s",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "ini"
+      },
+      {
+        "k": "l",
+        "o": "l",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "ini"
+      },
+      {
+        "k": "n",
+        "o": "n",
+        "w": 14.29,
+        "rw": 1.5,
+        "t": "ini"
+      },
+      {
+        "k": "ng",
+        "o": "ng",
+        "w": 14.29,
+        "rw": 1.5,
+        "t": "ini"
+      },
+      {
+        "k": "h",
+        "o": "h",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "ini"
+      },
+      {
+        "k": "m",
+        "o": "m",
+        "w": 14.29,
+        "rw": 1.5,
+        "t": "ini"
+      },
+      {
+        "k": "f",
+        "o": "f",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "ini"
+      },
+      {
+        "k": "v",
+        "o": "v",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "ini"
+      }
+    ],
+    [
+      {
+        "k": "zh",
+        "o": "zh",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "ini"
+      },
+      {
+        "k": "z",
+        "o": "z",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "ini"
+      },
+      {
+        "k": "o",
+        "o": "o",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "fin"
+      },
+      {
+        "k": "i",
+        "o": "i",
+        "w": 14.29,
+        "rw": 1.5,
+        "t": "fin"
+      },
+      {
+        "k": "a",
+        "o": "a",
+        "w": 14.29,
+        "rw": 1.5,
+        "t": "fin"
+      },
+      {
+        "k": "u",
+        "o": "u",
+        "w": 14.29,
+        "rw": 1.5,
+        "t": "fin"
+      },
+      {
+        "k": "e",
+        "o": "e",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "fin"
+      },
+      {
+        "k": "'",
+        "f": "separator",
+        "w": 19.05,
+        "rw": 2.0,
+        "t": "fn"
+      }
+    ],
+    [
+      {
+        "k": "⇧",
+        "f": "shift",
+        "w": 11.9,
+        "rw": 1.25,
+        "t": "fn"
+      },
+      {
+        "k": "ch",
+        "o": "ch",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "ini"
+      },
+      {
+        "k": "c",
+        "o": "c",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "ini"
+      },
+      {
+        "k": "t",
+        "o": "t",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "ini"
+      },
+      {
+        "k": "d",
+        "o": "d",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "ini"
+      },
+      {
+        "k": "g",
+        "o": "g",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "ini"
+      },
+      {
+        "k": "k",
+        "o": "k",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "ini"
+      },
+      {
+        "k": "b",
+        "o": "b",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "ini"
+      },
+      {
+        "k": "p",
+        "o": "p",
+        "w": 9.52,
+        "rw": 1.0,
+        "t": "ini"
+      },
+      {
+        "k": "⌫",
+        "f": "backspace",
+        "w": 11.9,
+        "rw": 1.25,
+        "t": "fn"
+      }
+    ],
+    [
+      {
+        "k": "?123",
+        "f": "number",
+        "w": 14.0,
+        "t": "fn"
+      },
+      {
+        "k": "🌐",
+        "f": "ime",
+        "w": 10.0,
+        "t": "fn"
+      },
+      {
+        "k": "，",
+        "f": "comma",
+        "w": 10.0,
+        "t": "fn"
+      },
+      {
+        "k": "中英",
+        "f": "mode",
+        "w": 10.0,
+        "t": "fn"
+      },
+      {
+        "k": "梅惠客家話",
+        "f": "space",
+        "w": 32.0,
+        "t": "fn"
+      },
+      {
+        "k": "。",
+        "f": "period",
+        "w": 10.0,
+        "t": "fn"
+      },
+      {
+        "k": "換行",
+        "f": "enter",
+        "w": 14.0,
+        "t": "fn"
+      }
+    ]
+  ]
+}

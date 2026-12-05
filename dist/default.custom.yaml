@@ -1,0 +1,5 @@
+# 方案清單。由 gen.py 生成。
+patch:
+  schema_list:
+    - schema: meihui_hakka
+    - schema: meihui_hakka_r

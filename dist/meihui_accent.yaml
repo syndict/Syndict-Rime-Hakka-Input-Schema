@@ -1,0 +1,6 @@
+# 腔調設置最後一題：一姨影的聲母 i／r，切方案外殼（鍵盤跟着換）。由 gen.py 生成。
+
+accent_switch:
+  __append:
+    - { when: always, accept: Control+Alt+F10, select: meihui_hakka }
+    - { when: always, accept: Control+Alt+F11, select: meihui_hakka_r }

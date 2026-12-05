@@ -1,0 +1,17 @@
+# 不進倉庫：簽名金鑰與密碼、SSH 目標、個人詞庫、產物
+apk/
+*.keystore
+*.keystore.pass
+.ssh_target
+data/luna_pinyin_user.txt
+*.apk
+*.apk.*
+rime-android/build/
+rime-android/apk-assets/
+rime-android/user/
+rime-android/*.zip
+build-check/
+report/
+_backup-*/
+__pycache__/
+.DS_Store
