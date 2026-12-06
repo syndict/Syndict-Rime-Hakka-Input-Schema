@@ -213,7 +213,7 @@ def symbol_pages():
             f"      - {{click: Keyboard_default, width: 15, key_text_size: \"16\", key_back_color: num, key_text_color: ntb, round_corner: 50, hilited_key_back_color: gnb, hilited_key_text_color: tgn}}",
             f"      - {{click: {yq(left)}, {FN}}}",
             f"      - {{label: \"123\", click: Keyboard_number, key_text_size: \"16\"}}",
-            "      - {click: space1, width: 40}",
+            "      - {click: space1, width: 40, key_text_size: \"16\"}",   # 底排文字鍵一律 16（不寫會吃長標籤 22）
             f"      - {{click: {yq(right)}, {FN}}}",
             "      - {click: Return, width: 15, key_back_color: benter, key_text_color: tenter, round_corner: 50, hilited_key_back_color: benter, hilited_key_text_color: tenter}",
         ]

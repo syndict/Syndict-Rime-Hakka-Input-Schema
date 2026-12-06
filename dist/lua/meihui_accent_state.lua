@@ -1,6 +1,6 @@
 -- 梅惠客拼設定（腔調、r、鍵盤）：存使用者目錄 meihui_accent.txt；梅惠音→本腔讀音的換算也在這裏。由 gen.py 生成。
 local M = {}
-local KEYS = {"s", "a", "m", "n", "i", "u", "e", "c", "j", "r", "k"}
+local KEYS = {"s", "a", "m", "n", "y", "i", "u", "e", "c", "j", "r", "k"}
 M.CHORDS = {
   {"Control+Shift+F1", "s", 0},
   {"Control+Shift+F2", "s", 1},
@@ -28,7 +28,9 @@ M.CHORDS = {
   {"Control+Alt+F12", "k", 0},
   {"Shift+Alt+F1", "k", 1},
   {"Shift+Alt+F2", "mode", "hakka"},
-  {"Shift+Alt+F3", "mode", "putong"}
+  {"Shift+Alt+F3", "mode", "putong"},
+  {"Shift+Alt+F4", "y", 0},
+  {"Shift+Alt+F5", "y", 1}
 }
 M.HAKKA = {[0] = "meihui_hakka", [1] = "meihui_hakka_k"}
 M.PUTONG = "meihui_putong"
@@ -67,6 +69,7 @@ end
 function M.transform(syl, o)
   local x = syl
   local chao = x:match("^[zcs]hau$") ~= nil   -- 朝超燒（先記下，s 題會把 zh 併成 z）
+  local zhen = x:match("^[zcs]he[nd]$") ~= nil -- 戰纏善：不分 sh／s 或選 ian 的腔讀 an ad
   if o.s == 1 then
     x = x:gsub("^([zcs])hi$", "%1i"):gsub("^([zcs])h", "%1")
   elseif o.s == 2 then
@@ -76,9 +79,15 @@ function M.transform(syl, o)
   if o.m == 1 then
     x = x:gsub("am$", "ang"):gsub("ab$", "ag"):gsub("([ie])m$", "%1n"):gsub("([ie])b$", "%1d")
   end
-  if o.n == 1 then
-    x = x:gsub("ien$", "ian"):gsub("ied$", "iad")
+  -- 肩年煙（n）：牙喉音 g k ng h 和零聲母後的 ien ied 變 ian iad；唇音、舌尖音、齒音後不變
+  -- 冤圓緣（y）：肩讀 ien 的腔，零聲母的可以單獨讀 ian iad
+  if o.n == 1 or o.y == 1 then
+    local ini = x:match("^(%a-)ie[nd]$")
+    if ini and (ini == "" or o.n == 1 and (ini == "ng" or ini:match("^[gkh]$"))) then
+      x = x:sub(1, -3) .. "a" .. x:sub(-1)
+    end
   end
+  if zhen and (o.s > 0 or o.n == 1) then x = x:sub(1, -3) .. "a" .. x:sub(-1) end
   if o.i == 1 then x = x:gsub("ii$", "u") end
   if o.u == 1 then x = x:gsub("^([bpmfv])ui$", "%1i") end
   if o.e == 1 and x:sub(-2) == "eu" and x:sub(-3, -3) ~= "i" then x = x:sub(1, -3) .. "ei" end

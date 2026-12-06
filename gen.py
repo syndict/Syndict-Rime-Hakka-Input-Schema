@@ -19,7 +19,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
 DATA = HERE / "data"
 DIST = HERE / "dist"
 REPORT = HERE / "report"
@@ -55,28 +54,16 @@ FINALS = [
     "uang", "un", "iun", "on", "ion", "uon", "ung", "iung", "ong", "iong", "uong", "m", "ng", "ab", "iab", "ib",
     "eb", "ad", "uad", "id", "ed", "ied", "ued", "ag", "iag", "uag", "ud", "iud", "od", "iod", "ug", "iug", "og", "iog",
 ]
-# 聲母按發音部位分直行（規律）；直行次序與行內次序依站上詞表加權
-# 由中央往兩側排（常用近），由 design_keyboard 動態決定。
-INITIAL_SERIES = [
-    ["d", "t", "n", "l"],        # 舌尖音
-    ["g", "k", "ng", "h"],       # 牙喉音
-    ["b", "p", "m", "f"],        # 唇音
-    ["z", "c", "s"],             # 齒音
-    ["zh", "ch", "sh", "v"],     # 捲舌音與 v
-]
-RIGHT_COLS, RIGHT_ROWS = 6, 4
-# 韻母專鍵共 25 個（右半 24＋左半空位 1）：單元音 a e i o u 必備，
-# 其餘由貪心法按詞表加權總按鍵數選出；韻尾借左半同名聲母鍵，不佔韻母鍵位。
+# 固定鍵盤必須有的單元音（design_keyboard 驗收用）
 MANDATORY_FINALS = ["a", "e", "i", "o", "u"]
 # 底排照 Gboard（主題用仿 Gboard 的 rime-android/theme）：
-# ?123＝主題的九宮格數字鍵盤；🌐 選輸入法（放在，左邊，和 Gboard 不同）；
-# ，長按出左側符號、。長按出右側符號和常用標點（彈出面板，仿 Gboard）；中英；空格長按＝腔調設置；。；回車。
+# ?123＝主題的九宮格數字鍵盤；，長按出左側符號、。長按出右側符號和常用標點（彈出面板，仿 Gboard）；
+# 語言鍵（客／普／英，上方小地球）點＝換語言、長按＝選輸入法；空格長按＝設置頁；。；回車。
 # 數字、符號、emoji 鍵盤都用主題自帶的，“返回”（.default）回到與方案同名的本鍵盤。emoji 入口在頂欄。
 FN_KEYS = [
     {"label": "?123", "action": "number"},
-    {"label": "🌐", "action": "ime"},
     {"label": "，", "action": "comma"},
-    {"label": "中英", "action": "mode"},
+    {"label": "客", "action": "mode"},
     {"label": "梅惠客家話", "action": "space"},
     {"label": "。", "action": "period"},
     {"label": "換行", "action": "enter"},
@@ -336,11 +323,6 @@ def validate_syllables():
     return len(syllables)
 
 
-def center_out(n: int):
-    # 由中央往兩側的位置順序；同距離時左邊優先。
-    return sorted(range(n), key=lambda c: (abs(c - (n - 1) / 2), c))
-
-
 def split_syllable(bare: str):
     """回傳 (聲母, 韻母)；自成音節的 m、ng 韻母為空字串。"""
     if bare in ("m", "ng"):
@@ -419,9 +401,9 @@ def taps(final: str, keys):
 
 
 FIXED_ROWS = [
-    (["sh", "s", "l", "n", "ng"], ["h", "m", "f", "v"]),
-    (["zh", "z"], ["o", "i", "a", "u", "e", "'"]),
-    (["⇧", "ch", "c", "t", "d", "g"], ["k", "b", "p", "⌫"]),
+    (["sh", "s", "t", "l", "n", "ng"], ["m", "f", "v"]),
+    (["zh", "z", "k"], ["o", "i", "a", "u", "e"]),
+    (["'", "ch", "c", "p", "d", "g"], ["b", "h", "⌫"]),
 ]
 
 
@@ -488,33 +470,12 @@ def q(text: str):
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-ROW_FN = {"⇧": "shift", "⌫": "backspace"}
-TRIME_FN = {
-    "shift": "Shift_L",
-    "mode": "Mode_switch",
-    "symbols": "Keyboard_symbols",
-    "number": "Keyboard_number",
-    "comma": "','",
-    "period": "'.'",
-    "backspace": "BackSpace",
-    "clear": "Escape",
-    "separator": "'",
-    "space": "space",
-    "enter": "Return",
-    "qwerty": "Keyboard_qwerty26",
-    "accent": "Keyboard_accent",
-    "ime": "IME_switch",
-}
-# 鍵面用 Material 圖標的功能鍵（網頁試打版仍顯示 FN_KEYS 的 label）
-TRIME_LABEL = {"ime": "ic@web"}
-FN_WIDTHS = {"?123": 1.4, "🌐": 1, "，": 1, "中英": 1, "梅惠客家話": 3.2, "。": 1, "換行": 1.4}
+ROW_FN = {"⌫": "backspace"}
+FN_WIDTHS = {"?123": 1.4, "，": 1, "客": 1.2, "梅惠客家話": 4.0, "。": 1, "換行": 1.4}
 # 長按（鍵面上角小字，仿 Gboard）：第一排 1–9、zh 0；二三排常用符號；
-# 空格進腔調設置；退格清空；中英長按切主題的 26 鍵；🌐 長按直接切回上一個輸入法。
-LONG_CLICK = {**{k: str(i + 1) for i, k in enumerate(["sh", "s", "l", "n", "ng", "h", "m", "f", "v"])}, "zh": "0",
-              "z": "@", "o": "#", "i": "$", "a": "&", "u": "-", "e": "+", "separator": "'/'",
-              "ch": "(", "c": ")", "t": "、", "d": ":", "g": ";", "k": "!", "b": "?", "p": "~",
-              "space": "Keyboard_accent", "backspace": "Escape", "mode": "Keyboard_qwerty26",
-              "ime": "IME_last"}
+LONG_CLICK = {**{k: str(i + 1) for i, k in enumerate(["sh", "s", "t", "l", "n", "ng", "m", "f", "v"])}, "zh": "0",
+              "z": "@", "k": "!", "o": "#", "i": "$", "a": "&", "u": "-", "e": "+", "separator": "'/'",
+              "ch": "(", "c": ")", "p": "~", "d": ":", "g": ";", "b": "?", "h": "、"}
 # 長按彈出面板（仿 Gboard）：，＝左側符號一排；。＝下排常用標點、上排右側符號。
 # 列表次序不是左到右：Trime 把第 1 項放在按住的鍵正上方（鬆手默認選它），之後按遠近右、左交替排，
 # 每 8 項一排（引擎原本每排 5 項，patch_engine.sh 改成 8），第一排貼着鍵。
@@ -526,29 +487,12 @@ POPUP = {
     "period": ["……", "？", "！", "、", "：", "；", "＿", "％",
                "＞", "》", "”", "’", "）", "」", "』", "】"],
 }
-# 滑動（仿 Gboard 手感）：字母鍵、分隔鍵上滑＝長按（出同一個數字／符號）；
-# 空格左右滑移游標一格；退格左滑清空正在打的拼音（同長按）。
-SWIPE = {"space": "swipe_left: Left, swipe_right: Right", "backspace": "swipe_left: Escape",
-         "separator": "swipe_up: '/'"}
-# 退格、中英、空格、🌐 的長按功能不在鍵面標小字（label_symbol 空白）。
-# 各功能鍵用主題配色名（亮色＝Gboard 默認：白字母鍵、淺藍功能鍵、藍色膠囊回車；深色自動跟系統）。
-FN_STYLE = {
-    "ime": "label_symbol: ' ', key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn",
-    "shift": "key_back_color: bbs, key_text_color: tbs, hilited_key_back_color: gnb, hilited_key_text_color: tgn",
-    "backspace": "label_symbol: ' ', key_back_color: bbs, key_text_color: tbs, hilited_key_back_color: gnb, hilited_key_text_color: tgn",
-    "number": "key_back_color: num, key_text_color: ntb, round_corner: 50, hilited_key_back_color: gnb, hilited_key_text_color: tgn",
-    "comma": "key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn",
-    "period": "key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn",
-    "mode": "label_symbol: ' ', key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn",
-    "space": "label_symbol: ' ', key_back_color: bkg, key_text_color: tkg, hilited_key_back_color: bgn, hilited_key_text_color: tgn",
-    "enter": "key_back_color: benter, key_text_color: tenter, round_corner: 50, hilited_key_back_color: benter, hilited_key_text_color: tenter",
-}
-
-# 定稿鍵寬（格）：九個指定鍵各 1.5 格，其餘 1 格；三排各 10.5 格（b、m 加寬、v 移到 e 右），
-# 等比縮放到滿寬，上下列仍對齊。標籤一律居中。
-# 第一排 n、ng、m 1.5；第二排 i、a、u 1.5、分隔鍵 2（原 v 位與分隔合併）；第三排 ⇧、⌫ 各 1.25、字母 1。
-WIDE = {"ng": 1.5, "n": 1.5, "a": 1.5, "i": 1.5, "u": 1.5, "m": 1.5, "'": 2.0, "⇧": 1.25, "⌫": 1.25}
-ROW_UNITS = 10.5
+# 定稿鍵寬（格，2026-12-05）：重點九鍵 n ng m／i a u／d g b 各 1.25 格（每排三個、上下大致成列），其餘 1 格；
+# 每排 9.75 格等比縮放到滿寬。第二排只有 8 鍵，兩端各留半格居中；第三排兩端分隔鍵、⌫ 各 1 格。標籤一律居中。
+# 客／普模式不用大寫，原 ⇧ 位改成分隔鍵 '。
+WIDE = {k: 1.25 for k in ("n", "ng", "m", "i", "a", "u", "d", "g", "b")}
+ROW_UNITS = 9.75
+ROW_PAD = {1: 0.5}   # 第幾排（0 起）兩端各留多少格空白
 
 
 def build_cells(keymap):
@@ -564,11 +508,15 @@ def build_cells(keymap):
     def scale(cells, target):
         total = sum(c["w"] for c in cells) or 1.0
         for c in cells:
-            c["w"] = round(c["w"] * target / total, 2)
+            # 無條件捨去：四捨五入可能讓一排加起來超過 100，Trime 會把最後一鍵擠到下一排
+            c["w"] = math.floor(c["w"] * target / total * 100) / 100
 
     out = []
     for row in keymap["rows"][:3]:
         cells = [cell(c) for side in ("left", "right") for c in row[side]]
+        pad = ROW_PAD.get(len(out))
+        if pad:
+            cells = [{"g": True, "w": pad, "rw": pad}] + cells + [{"g": True, "w": pad, "rw": pad}]
         assert sum(c["rw"] for c in cells) == ROW_UNITS, f"主鍵列必須剛好 {ROW_UNITS} 格"
         scale(cells, 100.0)
         out.append(cells)
@@ -600,23 +548,25 @@ SCHEMA_K = SCHEMA_ID + "_k"
 SCHEMA_PT = "meihui_putong"
 # 設置頁問題；每題的選項各有一個快捷鍵（鍵盤答案鍵送出，Lua 處理器收下存設定）
 ACCENT_QUESTIONS = [
-    # (設定鍵, 頁名, 問題, [(答案標籤, 值)])
+    # (設定鍵, 頁名, 問題, [(答案標籤, 值[, 跳到哪頁])])；不寫跳頁就到下一題
     ("s", "accent_s2", "是否區分 詩(shi)／師(sii)？", [("區分", 0), ("不區分", 2)]),
     ("a", "accent_a", "老、豪、寶的韻母讀？", [("au", 0), ("o", 1)]),
     ("m", "accent_m", "是否區分 三(sam)／生(sang)？", [("區分", 0), ("不區分", 1)]),
-    ("n", "accent_n", "先、天、年的韻母讀？", [("ien", 0), ("ian", 1)]),
+    ("n", "accent_n", "肩、年、煙的韻母讀？", [("ien", 0), ("ian", 1, "accent_i")]),
+    # 肩讀 ien 才問：有的腔零聲母讀 an、其他照讀 en（肩讀 ian 的，零聲母本來就跟着讀 ian）
+    ("y", "accent_y", "冤、圓、緣讀？", [("ien／ren", 0), ("ian／ran", 1)]),
     ("i", "accent_i", "子、詞、思的韻母讀？", [("ii（同普通話）", 0), ("u", 1)]),
     ("u", "accent_u", "飛、杯、配的韻母讀？", [("ui", 0), ("i", 1)]),
     ("e", "accent_e", "頭、狗的韻母讀？", [("eu", 0), ("ei", 1)]),
     ("c", "accent_c", "朝、超、燒的韻母讀？", [("au", 0), ("eu", 1), ("ei", 2)]),
     ("j", "accent_j", "街、界、皆讀？", [("giai", 0), ("gai", 1), ("ge", 2)]),
 ]
-# 設定鍵：九題腔調＋r（一姨影的聲母）＋k（客家話鍵盤 0＝26 鍵、1＝自定義）
-ACCENT_KEYS = ["s", "a", "m", "n", "i", "u", "e", "c", "j", "r", "k"]
+# 設定鍵：十題腔調＋r（一姨影的聲母）＋k（客家話鍵盤 0＝26 鍵、1＝自定義）
+ACCENT_KEYS = ["s", "a", "m", "n", "y", "i", "u", "e", "c", "j", "r", "k"]
 # 次序就是快捷鍵號，只能往後加（已裝的鍵盤送的是舊號）
 ACCENT_STEPS = [("s", 0), ("s", 1), ("s", 2), ("a", 0), ("a", 1), ("m", 0), ("m", 1), ("n", 0), ("n", 1),
                 ("i", 0), ("i", 1), ("u", 0), ("u", 1), ("e", 0), ("e", 1), ("c", 0), ("c", 1), ("c", 2), ("j", 0), ("j", 1), ("j", 2),
-                ("r", 0), ("r", 1), ("k", 0), ("k", 1), ("mode", "hakka"), ("mode", "putong")]
+                ("r", 0), ("r", 1), ("k", 0), ("k", 1), ("mode", "hakka"), ("mode", "putong"), ("y", 0), ("y", 1)]
 CHORD_MODS = ["Control+Shift", "Control+Alt", "Shift+Alt", "Control+Shift+Alt"]
 
 
@@ -681,9 +631,13 @@ ACCENT_ALGEBRA = """    - xform/[0-9]+$//
     - derive/ab$/ag/
     - derive/([ie])m$/$1n/
     - derive/([ie])b$/$1d/
-    # 先天年：ien ied → ian iad
-    - derive/ien$/ian/
-    - derive/ied$/iad/
+    # 肩年煙：牙喉音 g k ng h 和零聲母後的 ien ied → ian iad（冤圓緣：可以只有零聲母變）；
+    # 唇音 b p m f、舌尖音 d t n l、齒音 z c s 後不變（bien dien lien zien sien、bied zied 照讀 ie）
+    - derive/^(ng|[gkh])?ien$/$1ian/
+    - derive/^(ng|[gkh])?ied$/$1iad/
+    # 戰纏善：zh ch sh 後的 en ed → an ad（不分 sh／s 的腔、或選 ian 的腔）
+    - derive/^([zcs])he([nd])$/$1ha$2/
+    - derive/^([zcs])he([nd])$/$1a$2/
     # 子詞思：ii → u
     - derive/ii$/u/
     # 飛杯配：b p m f v 後的 ui → i
@@ -753,6 +707,7 @@ end
 function M.transform(syl, o)
   local x = syl
   local chao = x:match("^[zcs]hau$") ~= nil   -- 朝超燒（先記下，s 題會把 zh 併成 z）
+  local zhen = x:match("^[zcs]he[nd]$") ~= nil -- 戰纏善：不分 sh／s 或選 ian 的腔讀 an ad
   if o.s == 1 then
     x = x:gsub("^([zcs])hi$", "%1i"):gsub("^([zcs])h", "%1")
   elseif o.s == 2 then
@@ -762,9 +717,15 @@ function M.transform(syl, o)
   if o.m == 1 then
     x = x:gsub("am$", "ang"):gsub("ab$", "ag"):gsub("([ie])m$", "%1n"):gsub("([ie])b$", "%1d")
   end
-  if o.n == 1 then
-    x = x:gsub("ien$", "ian"):gsub("ied$", "iad")
+  -- 肩年煙（n）：牙喉音 g k ng h 和零聲母後的 ien ied 變 ian iad；唇音、舌尖音、齒音後不變
+  -- 冤圓緣（y）：肩讀 ien 的腔，零聲母的可以單獨讀 ian iad
+  if o.n == 1 or o.y == 1 then
+    local ini = x:match("^(%a-)ie[nd]$")
+    if ini and (ini == "" or o.n == 1 and (ini == "ng" or ini:match("^[gkh]$"))) then
+      x = x:sub(1, -3) .. "a" .. x:sub(-1)
+    end
   end
+  if zhen and (o.s > 0 or o.n == 1) then x = x:sub(1, -3) .. "a" .. x:sub(-1) end
   if o.i == 1 then x = x:gsub("ii$", "u") end
   if o.u == 1 then x = x:gsub("^([bpmfv])ui$", "%1i") end
   if o.e == 1 and x:sub(-2) == "eu" and x:sub(-3, -3) ~= "i" then x = x:sub(1, -3) .. "ei" end
@@ -1069,6 +1030,17 @@ key_binder:
       - key_bindings:/numbered_mode_switch
 recognizer:
   import_preset: default
+# 中英狀態只跟 Trime 鍵盤走（客／普鍵盤＝中文、英鍵盤＝西文）。Rime 默認按 Shift 會切成西文，
+# 在客／普鍵盤上點 ⇧ 就變成“打出英文字母”，所以這幾個鍵一律不切。
+ascii_composer:
+  good_old_caps_lock: true
+  switch_key:
+    Shift_L: noop
+    Shift_R: noop
+    Control_L: noop
+    Control_R: noop
+    Caps_Lock: noop
+    Eisu_toggle: noop
 """
 
 
@@ -1144,7 +1116,7 @@ def accent_keyboards():
     pages = {"accent_s1": ("是否區分 詩(shi)／西(si)？", [("區分", None, "accent_s2"), ("不區分", ("s", 1), "accent_a")])}
     for idx, (key, name, question, answers) in enumerate(ACCENT_QUESTIONS):
         nxt = ACCENT_QUESTIONS[idx + 1][1] if idx + 1 < len(ACCENT_QUESTIONS) else "accent_r"
-        pages[name] = (question, [(label, (key, val), nxt) for label, val in answers])
+        pages[name] = (question, [(label, (key, val), go[0] if go else nxt) for label, val, *go in answers])
     pages["accent_r"] = ("一、姨、影的聲母是？", [("i", ("r", 0), "meihui_settings"), ("r", ("r", 1), "meihui_settings")])
     return pages
 
@@ -1160,38 +1132,44 @@ FN_COLORS = "key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: g
 DARK_FN = "key_back_color: bbs, key_text_color: tbs, hilited_key_back_color: gnb, hilited_key_text_color: tgn"
 ICON_SHIFT = "ic@apple_keyboard_shift"
 ICON_BACK = "ic@backspace_outline"
-# 底排各模式：語言鍵（鍵面＝當前語言，點＝下一個，長按＝再下一個，上角小字＝長按去哪）、空格字、，。
+# 底排各模式：語言鍵（鍵面＝當前語言，點＝下一個；上方小地球＝長按彈系統“選擇輸入法”框）、空格字、，。
 # 英文狀態下 Trime 鍵面不用鍵自己的 label，改顯示動作的 label，所以每個鍵面要有自己的動作（Lang_*、Space_*）。
 MODES = {
-    "hakka": {"lang": "Lang_hakka", "lang_long": "LangL_en", "space": "Space_hakka",
+    "hakka": {"lang": "Lang_hakka", "space": "Space_hakka",
               "comma": ("，", ","), "period": ("。", ".")},
-    "putong": {"lang": "Lang_putong", "lang_long": "LangL_hakka", "space": "Space_putong",
+    "putong": {"lang": "Lang_putong", "space": "Space_putong",
                "comma": ("，", ","), "period": ("。", ".")},
-    "en": {"lang": "Lang_en", "lang_long": "LangL_putong", "space": "Space_en",
+    "en": {"lang": "Lang_en", "space": "Space_en",
            "comma": (",", ","), "period": (".", ".")},
 }
 # 長按，。的彈出面板；英文另一套（半形）。上角小字＝面板第一項（正上方、鬆手默認那個）
 POPUP_EN = {"comma": ['"', "'", ";", ":", "(", ")", "-", "/"],
             "period": ["?", "!", "@", "#", "&", "%", "*", "…"]}
-SPACE_TEXT_SIZE = '"14"'   # 空格上的字（調小；主題鍵字 24、長標籤 22）
+# 底排文字鍵一律 16sp（?123、語言鍵、空格字；數字鍵盤“符”“返回”、符號頁“123”“空格”同）；，。是符號，照主題 24
+FN_TEXT_SIZE = '"16"'
+GLOBE_SIZE = '"12"'        # 語言鍵上方小地球（label_symbol 的圖標按 symbol_text_size 畫，主題默認 10 太小）
+# 底排的字整排下移 3sp（單位 sp，正數向下）：語言鍵頂上有小地球、，。頂上有小字，居中會顯得頂部擠
+LOW = "key_text_offset_y: 3"
+
 
 
 def bottom_row(mode):
     m = MODES[mode]
     pop = POPUP if mode != "en" else POPUP_EN
-    out = [f'      - {{label: "?123", click: Keyboard_number, key_text_size: "16", key_back_color: num, key_text_color: ntb, round_corner: 50, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 14}}',
-           f'      - {{label: "ic@web", click: IME_switch, long_click: IME_last, label_symbol: " ", {FN_COLORS}, width: 10}}']
+    out = [f'      - {{label: "?123", click: Keyboard_number, key_text_size: {FN_TEXT_SIZE}, {LOW}, key_back_color: num, key_text_color: ntb, round_corner: 50, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 14}}',
+           ]
     for k in ("comma", "period"):
         label, send = m[k]
         items = pop[k]
         hint = "…" if items[0] == "……" else items[0]
         out.append(f"      - {{label: {q(label)}, click: {q(send)}, popup: [{', '.join(q(s) for s in items)}], "
-                   f"label_symbol: {q(hint)}, {FN_COLORS}, width: 10}}")
+                   f"label_symbol: {q(hint)}, {LOW}, {FN_COLORS}, width: 10}}")
         if k == "comma":
-            out.append(f'      - {{click: {m["lang"]}, long_click: {m["lang_long"]}, {FN_COLORS}, width: 10}}')
+            out.append(f'      - {{click: {m["lang"]}, long_click: IME_switch, label_symbol: "ic@web", '
+                       f'key_text_size: {FN_TEXT_SIZE}, symbol_text_size: {GLOBE_SIZE}, {LOW}, {FN_COLORS}, width: 12}}')
             out.append(f'      - {{click: {m["space"]}, long_click: Keyboard_settings, swipe_left: Left, swipe_right: Right, '
-                       f'label_symbol: " ", key_text_size: {SPACE_TEXT_SIZE}, key_back_color: bkg, key_text_color: tkg, '
-                       f'hilited_key_back_color: bgn, hilited_key_text_color: tgn, width: 32}}')
+                       f'label_symbol: " ", key_text_size: {FN_TEXT_SIZE}, {LOW}, key_back_color: bkg, key_text_color: tkg, '
+                       f'hilited_key_back_color: bgn, hilited_key_text_color: tgn, width: 40}}')
     out.append("      - {click: Return, key_back_color: benter, key_text_color: tenter, round_corner: 50, "
                "hilited_key_back_color: benter, hilited_key_text_color: tenter, width: 14}")
     return out
@@ -1200,7 +1178,8 @@ def bottom_row(mode):
 def qwerty_keyboard(kid, name, mode, ascii_mode, letters=None):
     letters = letters or {}
     lines = [f'  "preset_keyboards/{kid}":', f"    name: {name}", "    author: 薪典 c.syndict",
-             f"    ascii_mode: {ascii_mode}"]
+             f"    ascii_mode: {ascii_mode}",
+             "    reset_ascii_mode: true   # 不寫則沿用上次離開這塊鍵盤時的中英狀態，普通話鍵盤會變成打英文"]
     if not ascii_mode:
         lines.append("    ascii_keyboard: meihui_en")
     lines += ["    label_transform: none", "    width: 10", "    height: 50", "    keys:"]
@@ -1208,7 +1187,11 @@ def qwerty_keyboard(kid, name, mode, ascii_mode, letters=None):
         if r == 1:
             lines.append("      - {width: 5}")
         if r == 2:
-            lines.append(f'      - {{label: "{ICON_SHIFT}", click: Shift_L, {DARK_FN}, width: 15}}')
+            if ascii_mode:
+                lines.append(f'      - {{label: "{ICON_SHIFT}", click: Shift_L, {DARK_FN}, width: 15}}')
+            else:   # 客／普不用大寫：⇧ 位換成音節分隔鍵（長按、上滑出 /，同自定義鍵盤）
+                lc = LONG_CLICK["separator"]
+                lines.append(f"      - {{label: \"'\", click: \"'\", long_click: {lc}, swipe_up: {lc}, {DARK_FN}, width: 15}}")
         for c in row:
             out = letters.get(c, c)
             lc = QWERTY_LONG[c]
@@ -1231,7 +1214,7 @@ def write_trime(keymap):
         "# 佈局 ID 等於方案 schema_id，Trime 切到該方案就換該鍵盤：",
         f"#   {SCHEMA_ID}＝客家話 26 鍵（r→ng，j q x→zh ch sh）；{SCHEMA_K}＝客家話自定義鍵盤；",
         f"#   {SCHEMA_PT}＝普通話（明月）26 鍵；meihui_en＝英文 26 鍵（ascii_mode）。",
-        "# 底排：?123 🌐 ， 客／普／英 空格 。 回車。語言鍵點＝下一個（客→普→英→客），長按＝再下一個。",
+        "# 底排：?123 ， 客／普／英 空格 。 回車。語言鍵點＝下一個（客→普→英→客），長按＝選輸入法（鍵上小地球）。",
         "# 頂欄 ⚙ 與長按空格開設置頁 meihui_settings：腔調設置、客家話鍵盤（26 鍵／自定義）、輸入法 App 設置。",
         "# 主題＝仿 Gboard（rime-android/theme），數字九宮格用主題自帶，頂欄、符號頁、emoji 頁由 rime-android/theme/gboard_parts.py 生成。",
         "patch:",
@@ -1241,7 +1224,8 @@ def write_trime(keymap):
     lines += qwerty_keyboard("meihui_en", "English", "en", 1)
     # 自定義鍵盤：keymap 的三排主鍵（oiaue 那套），底排同上
     lines += [f'  "preset_keyboards/{SCHEMA_K}":', "    name: 客家話·自定義鍵盤", "    author: 薪典 c.syndict",
-              "    ascii_mode: 0", "    ascii_keyboard: meihui_en", "    label_transform: none", "    width: 10",
+              "    ascii_mode: 0", "    reset_ascii_mode: true", "    ascii_keyboard: meihui_en",
+              "    label_transform: none", "    width: 10",
               "    height: 50", "    keys:"]
     for row in keymap["cells"][:3]:
         for c in row:
@@ -1256,7 +1240,7 @@ def write_trime(keymap):
                                  f'label_symbol: " ", {DARK_FN}, width: {c["w"]}}}')
                 elif f == "separator":
                     lc = LONG_CLICK["separator"]
-                    lines.append(f"      - {{label: \"'\", click: \"'\", long_click: {lc}, swipe_up: {lc}, width: {c['w']}}}")
+                    lines.append(f"      - {{label: \"'\", click: \"'\", long_click: {lc}, swipe_up: {lc}, {DARK_FN}, width: {c['w']}}}")
                 else:
                     raise AssertionError(f"自定義鍵盤主鍵區有未知功能鍵 {f}")
             else:
@@ -1270,14 +1254,11 @@ def write_trime(keymap):
         f'  "preset_keys/Lang_hakka": {{label: "客", functional: false, text: "{putong}{{Keyboard_default}}"}}',
         f'  "preset_keys/Lang_putong": {{label: "普", functional: false, send: Eisu_toggle, select: meihui_en}}',
         f'  "preset_keys/Lang_en": {{label: "英", functional: false, text: "{hakka}{{Keyboard_default}}"}}',
-        f'  "preset_keys/LangL_en": {{label: "英", functional: false, send: Eisu_toggle, select: meihui_en}}',
-        f'  "preset_keys/LangL_hakka": {{label: "客", functional: false, text: "{hakka}{{Keyboard_default}}"}}',
-        f'  "preset_keys/LangL_putong": {{label: "普", functional: false, text: "{putong}{{Keyboard_default}}"}}',
         '  "preset_keys/Space_hakka": {label: "梅惠客家話", functional: false, repeatable: false, send: space}',
         '  "preset_keys/Space_putong": {label: "普通話", functional: false, repeatable: false, send: space}',
         '  "preset_keys/Space_en": {label: "English", functional: false, repeatable: false, send: space}',
-        "  # 🌐：主題自帶 IME_switch（不寫 select）彈系統“選擇輸入法”框，IME_last（select: .last）切回上一個；",
-        "  # 模擬器實測，別信 jadx 反編譯出來的條件（是反的）。英文狀態鍵面顯示動作 label，所以動作也要圖標",
+        "  # 語言鍵長按：主題自帶 IME_switch（不寫 select）彈系統“選擇輸入法”框；",
+        "  # 模擬器實測，別信 jadx 反編譯出來的條件（是反的）。",
         '  "preset_keys/IME_switch/label": "ic@web"',
         f'  "preset_keys/BackSpace/label": "{ICON_BACK}"',
         f'  "preset_keys/Shift_L/label": "{ICON_SHIFT}"',
@@ -1293,12 +1274,12 @@ def write_trime(keymap):
         "    height: 50",
         "    keys:",
         '      - {label: "腔調設置", click: Keyboard_accent, key_text_size: "18", width: 100}',
-        '      - {label: "客家話鍵盤：26 鍵", click: Kb_hakka26, key_text_size: "18", width: 50}',
-        '      - {label: "客家話鍵盤：自定義", click: Kb_hakka_custom, key_text_size: "18", width: 50}',
+        '      - {label: "客家話 26 鍵", click: Kb_hakka26, key_text_size: "18", width: 50}',
+        '      - {label: "客家話自定義鍵盤", click: Kb_hakka_custom, key_text_size: "18", width: 50}',
         '      - {label: "輸入法 App 設置（主題、按鍵音等）", click: Settings, key_text_size: "18", width: 100}',
         '      - {label: "返回", click: Keyboard_default, key_text_size: "18", width: 100}',
-        f'  "preset_keys/Kb_hakka26": {{label: "客家話鍵盤：26 鍵", text: "{{{accent_chord("k", 0)}}}{{Keyboard_default}}"}}',
-        f'  "preset_keys/Kb_hakka_custom": {{label: "客家話鍵盤：自定義", text: "{{{accent_chord("k", 1)}}}{{Keyboard_default}}"}}',
+        f'  "preset_keys/Kb_hakka26": {{label: "客家話 26 鍵", text: "{{{accent_chord("k", 0)}}}{{Keyboard_default}}"}}',
+        f'  "preset_keys/Kb_hakka_custom": {{label: "客家話自定義鍵盤", text: "{{{accent_chord("k", 1)}}}{{Keyboard_default}}"}}',
         "  # 腔調設置頁",
         '  "preset_keys/Keyboard_accent":',
         '    label: "腔調"',
@@ -1318,12 +1299,12 @@ def write_trime(keymap):
                   "    width: 50",
                   "    height: 64",
                   "    keys:",
-                  f"      - {{label: {q(question)}, click: AccentQ_{name}, width: 100}}"]
+                  f"      - {{label: {q(question)}, click: AccentQ_{name}, key_text_size: \"18\", width: 100}}"]
         for k, (label, step, nxt) in enumerate(answers):
             pk = f"Accent_{name}_{k}"
             w = [50, 50] if len(answers) == 2 else [34, 33, 33]   # 一排放下全部答案
-            lines.append(f"      - {{label: {q(label)}, click: {pk}, width: {w[k]}}}")
-        lines.append("      - {label: \"返回\", click: Keyboard_accent_back, width: 100}")
+            lines.append(f"      - {{label: {q(label)}, click: {pk}, key_text_size: \"20\", width: {w[k]}}}")
+        lines.append("      - {label: \"返回\", click: Keyboard_accent_back, key_text_size: \"18\", width: 100}")
         # 問題行：Trime 不畫沒有動作的鍵，給它一個空動作（VoidSymbol，Rime 不處理）
         lines += [f'  "preset_keys/AccentQ_{name}":', f"    label: {q(question)}", "    send: VoidSymbol"]
         for k, (label, step, nxt) in enumerate(answers):
@@ -1339,6 +1320,8 @@ def write_trime(keymap):
     lines += [
         "  # 多字元標籤（sh、ng…）與單字母同一字號；鍵盤層級的 key_long_text_size Trime 不認，只能改全局",
         '  "style/key_long_text_size": 22',
+        "  # 每換一個輸入框，按當前鍵盤的 ascii_mode 重置中英（客／普＝中文）",
+        '  "style/reset_ascii_mode_on_focus_change": true',
     ]
     (DIST / "trime.custom.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -1497,11 +1480,6 @@ import_tables:
 - **方言**：詞表使用梅惠參考音（音系：https://syndict.com/bpmf?s=kejia）。
 - **授權**：代碼 MIT，詞表數據 CC BY-SA 4.0，分開聲明，見文末“授權”。
 
-## 編碼
-
-**通用客拼，不打聲調。** 任何 26 鍵鍵盤都能直接輸入，例如“我”打 `ngai`、“水”打 `shui`。
-自定義鍵盤與 26 鍵使用同一套拼音和詞庫，可隨時互換。
-
 ## 安裝
 
 把 `dist/` 裏的 `meihui_hakka.schema.yaml`、三個 `meihui_hakka*.dict.yaml` 和 `lua/` 文件夾複製到 Rime 用戶目錄，重新部署，再選“梅惠客家話”。
@@ -1510,52 +1488,26 @@ import_tables:
 - Windows：`%APPDATA%\\Rime\\`
 - Linux：`~/.config/ibus/rime/`（IBus；其他前端按其設置）
 
-**本生成器不會自動安裝，也不會覆蓋現有方案。**
+## 打法
+
+- 通用客拼，不打聲調：“我”打 `ngai`，“水”打 `shui`。
+- 腔調可按口音設定（詩西師、老豪寶、三生、肩年煙、冤圓緣、子詞思、飛杯配、頭狗、朝超燒、街界皆、一姨影），候選和注音跟着變；全部口音共用一份詞庫。安卓版在頂欄 ⚙ → 腔調設置。
+- 安卓版底排語言鍵：點一下 客 → 普 → 英，長按選輸入法。普通話用明月拼音詞庫，候選旁注客拼。
 
 ## 自定義鍵盤
 
-三排主鍵加一排功能鍵，鍵位固定，不按頻率重新排列；底排照 Gboard；安卓版主題仿 Gboard 的形狀與手感，默認配色是淡化的薪典黑白灰（白字母鍵、淺灰功能鍵、深灰膠囊回車鍵，深色跟系統）：
+安卓版默認 26 鍵（r 打 ng，j q x 打 zh ch sh），設置裏可換自定義鍵盤：
 
 {keys}
 
-- 主鍵盤不留空白；`n / ng / m / i / a / u` 各占 1.5 格，第二排分隔鍵 `'` 2 格（原 v 位與分隔合併，v 在 f 右），第三排兩端 ⇧、⌫ 各 1.25 格，其餘 1 格；每排 10.5 格等比鋪滿，標籤居中。
-- 長按（鍵面上方小字）：第一排出 1–9、zh 出 0，二三排出常用符號；長按 ⌫ 清空；長按空格開設置頁。
-- 安卓版底排語言鍵：客 → 普 → 英 → 客，長按跳到上角小字那個。客＝本方案，默認 26 鍵（r 鍵打 ng，j q x 鍵打 zh ch sh），設置裏可換本節的自定義鍵盤（方案外殼 meihui_hakka_k）；普＝meihui_putong，明月拼音詞庫，候選旁注客拼（meihui_putong_note.txt，按腔調顯示）；英＝西文 26 鍵。
-- 長按 ， 彈出左側符號一排（《＜“‘（「『【），長按 。 彈出兩排：下排 ％＿；：、！……？、上排右側符號（】』」）’”＞》），仿 Gboard，鬆手默認選正上方那個（“、……）。
-- 🌐（，左邊）彈出系統“選擇輸入法”框，長按直接切回上一個輸入法。
-- 滑動：字母鍵、分隔鍵往上滑＝長按（出同一個數字／符號）；⌫ 往左滑清空正在打的拼音。空格左右滑動移光標已寫進配置，但模擬器實測不生效，待查。
-- 頂欄（沒在打字時）由左到右：⚙ 設置頁（腔調設置、客家話鍵盤 26 鍵／自定義、輸入法 App 設置；長按直接開 App 設置）、emoji、◀▶ 光標左右移動（按住連續移動）、剪貼板、收起鍵盤，均勻鋪滿。
-- ?123 是九宮格數字鍵盤（長按出大寫數字），裏面“符”進符號頁：仿 Gboard 三排一頁，共三頁（中文標點／英文半寬／其他），左下翻頁。按“返回”回到本鍵盤。
-- 回車、Shift、退格是圖標；回車圖標隨輸入框變（搜索框放大鏡、發送框紙飛機等）。
-- emoji 面板只有 emoji（Unicode 14.0 全部，不含膚色變體，9 類標籤頁＋最近用過）和顏文字，沒有 GIF、貼紙。
-- 主題底本：SoknyArtemis/Trime_Theme_like_Gboard_Colemak、RzdPai/Trime_Theme（MIT），見 rime-android/theme；配色在 theme/build_theme.py 的 SYNDICT。
-- 韻尾 -m -n -ng -b -d -g 使用同名聲母鍵。
-- 每音節平均約 {keymap['pressStats']['avgPerSyllable']} 下：韻母 {keymap['pressStats']['finalDist']['1']}% 一鍵、{keymap['pressStats']['finalDist']['2']}% 兩鍵、{keymap['pressStats']['finalDist']['3']}% 三鍵。
-- 按鍵次數來自站上客家話綜合詞表，套甲 ×4、乙 ×3、丙 ×2、未標 ×1；聲母、介音、韻尾都計入，ng 不拆成 n+g。
+- 重點九鍵 `n ng m`、`i a u`、`d g b` 加寬到 1.25 格；韻尾 -m -n -ng -b -d -g 用同名聲母鍵。
+- 每音節平均約 {keymap['pressStats']['avgPerSyllable']} 下。`keyboard.html` 可在瀏覽器試打。
 
-- `keymap.json`：固定鍵位、加權次數及 `cells` 寬度數據，是 APK 與 Trime 的佈局來源。
-- `rime-android/meihui_hakka_trime.apk`：以官方 Trime 3.3.13／librime 為引擎的整合安裝包，內置本方案、站上梅惠字表、綜合詞表、明月詞庫及指定鍵盤。分詞、候選、詞頻與剩碼續選全部由 Rime 處理，不使用自定義分詞程序；已在 Android 模擬器試過安裝、打字、長按與滑動，**尚未在真手機測試**。
-- `trime.custom.yaml`：同文 Trime 補丁，佈局 ID 等於方案 ID，選本方案時自動應用；**尚未在 Trime 真機測試**。
-- `keyboard.html`：可點擊試打，並切換自定義鍵盤與 26 鍵。
+## 詞庫
 
-## 詞庫與排序
-
-- `meihui_hakka_site.dict.yaml`：網站數據庫 `REFERENCE＋ENABLED` 共 {len(rows):,} 條，{len(rows)-len(rejected):,} 條有效說法，去重後 {len(direct_out):,} 條；另有 {len(rejected)} 條格式無法直接轉換。
-- 網站甲乙丙及未標詞永遠排在自動注音詞前；自動詞原詞頻不縮放、不截斷，同詞取各來源最高值。
-- 自動標音以綜合詞表的實際詞音優先；缺字再用站上梅惠字表（字表重判表 `mh_char_rejudge`，全站唯一一張，`./fetch_char_table.sh` 導出）按取音優先序取第一個讀音補上，不讓字表覆蓋綜合詞表讀音。字表裏每個字的全部讀音都能單字打出。
-- 詞形只來自明月：GitHub 大陸版（台灣讀音提交前）{source_counts.get('luna_pinyin.dict.yaml', 0):,} 條、本機 Squirrel 基礎詞表 {source_counts.get('luna_pinyin_local.dict.yaml', 0):,} 條、本機明月用戶詞庫 {source_counts.get('luna_pinyin_user.txt', 0):,} 條，加明月默認詞彙八股文 essay.txt {source_counts.get('essay.txt', 0):,} 條（明月設 use_preset_vocabulary，Rime 原本就把這些詞全收，不收會缺八成多常用詞）；合計 {sum(source_counts.values()):,} 條記錄、{len(luna_entries):,} 個不同詞形，維持繁體，不導入地球拼音、霧凇或台灣讀音版本。
-- `meihui_hakka_auto.dict.yaml`：自動標音詞及單字共 {len(auto_out):,} 條。明月百分比詞頻與用戶詞庫次數均以浮點數原值保留。
-- 可自動標音 {stats['lunaAutoWords']:,} 個詞；其餘 {len(covered_missing):,} 個仍有缺音字，清單在 `report/無法注音.tsv`，不以普通話或其他方言讀音硬猜。
-
-## 審核
-
-多音字暫取詞表加權較高的讀音、按釋義自動判斷，**尚未完成人工審音**。
-先審 `report/多音字待審.tsv`；每一筆自動注音可在 `report/自動注音明細.tsv` 追溯。
-無多音字候選也不等於讀音已被人工確認，只是目前數據能自動組合。
-
-## 驗證
-
-- {code_count:,} 個聲韻組合皆為標準小寫拼音；詞庫編碼只含 a–z 與空格。
+- 網站詞表 {len(direct_out):,} 條，排在自動注音詞前。
+- 其餘詞形來自明月拼音（含八股文 essay.txt），按綜合詞表和梅惠字表自動注音，共 {len(auto_out):,} 條，維持繁體。
+- 多音字暫按詞表加權和釋義自動取音，**尚未完成人工審音**。
 
 ## 授權
 
@@ -1563,7 +1515,7 @@ import_tables:
 
 | 內容 | 授權 |
 |---|---|
-| 代碼：`gen.py`、`make_editor.py`、`*.sh`、鍵盤模板與網頁鍵盤（`*.html`）、`rime-android/` 的腳本、`dist/` 的方案配置（`*.schema.yaml`、`*.custom.yaml`、`lua/`） | MIT（`LICENSE`） |
+| 代碼：`*.py`、`*.sh`、`*.html`、`rime-android/` 的腳本、`dist/` 的方案配置（`*.schema.yaml`、`*.custom.yaml`、`lua/`） | MIT（`LICENSE`） |
 | 詞表數據：`data/meihui_forms.tsv`、`data/meihui_char_table.tsv`、`data/hao_chars.txt`、`data/qi_chars.txt`，以及 `dist/*.dict.yaml` 裏由它們產生的讀音；《通用客拼》PDF | CC BY-SA 4.0（`LICENSE-DATA`）。轉用請署名“薪典（syndict.com）及貢獻者”，改編須以相同授權發布 |
 | 明月拼音詞形：`data/luna_pinyin*.dict.yaml`、`data/essay.txt`，以及 `dist/*.dict.yaml` 的詞形 | LGPL-3.0（`data/LICENSE-luna-pinyin.txt`），來源 rime/rime-luna-pinyin 2024.02.10 |
 | 安卓鍵盤主題底本 `rime-android/theme/*.trime.yaml` | MIT（`rime-android/theme/LICENSE-gboard-theme.txt`） |

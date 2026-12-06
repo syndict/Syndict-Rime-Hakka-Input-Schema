@@ -70,13 +70,11 @@ function drawCustom(){const board=document.getElementById('board');D.cells.forEa
   const kids=cells.map(c=>c.g?null:c.t==='fn'?fnKey(c.k,c.f):key(c.k,c.o,c.rw>1?'extra':(c.t==='ini'?'initial':'body'),'',null));
   board.appendChild(row(kids,cells.map(c=>c.w)));
 })}
-const OUT={backspace:'\b',clear:'\u0000',space:' ',separator:"'",comma:'，',period:'。'};
-const OFFLINE={shift:'大寫只在安卓輸入法裏有',symbols:'符號鍵盤用 Trime 內建的，只在安卓輸入法裏有',number:'數字鍵盤用 Trime 內建的，只在安卓輸入法裏有'};
+const OUT={backspace:'\b',space:' ',separator:"'",comma:'，',period:'。'};
+const OFFLINE={number:'數字鍵盤用 Trime 內建的，只在安卓輸入法裏有'};
 function fnKey(label,action){if(OFFLINE[action]){const b=document.createElement('button');b.type='button';b.className='k fn';b.textContent=label;b.title=OFFLINE[action];b.disabled=true;return b}
-  if(action==='mode')action='qwerty';
-  if(action==='qwerty'){const b=document.createElement('button');b.type='button';b.className='k fn';b.textContent=label;b.onclick=()=>setMode('qwerty');return b}
+  if(action==='mode'){const b=document.createElement('button');b.type='button';b.className='k fn';b.textContent=label;b.onclick=()=>setMode('qwerty');return b}
   if(action==='enter'){const b=document.createElement('button');b.type='button';b.className='k fn';b.textContent=label;return b}
-  if(action==='accent'){const b=document.createElement('button');b.type='button';b.className='k fn';b.textContent=label;b.title='腔調設置只在安卓輸入法裏有';b.disabled=true;return b}
   return key(label,OUT[action],'fn','',null)}
 function drawQwerty(){const board=document.getElementById('board');QWERTY.forEach((r,i)=>{const ks=[...r].map(ch=>key(ch,ch,'initial','',null));const ws=ks.map(()=>100/(i===1?9:10));if(i===1){ks.unshift(null);ws.unshift(5);ks.push(null);ws.push(5)}if(i===2){ks.push(null);ws.push(30)}board.appendChild(row(ks,ws))});const f=[key('退格','\b','fn','',null),key('清空','\u0000','fn','',null),key('空格',' ','fn','',null),key('分隔',"'",'fn','',null)];board.appendChild(row(f,[16,16,40,16]))}
 function type(s){const a=input.selectionStart??input.value.length,b=input.selectionEnd??a;if(s==='\b'){if(a===b&&a>0)input.setSelectionRange(a-1,a);if(a===b&&a===0)return;input.setRangeText('',input.selectionStart,input.selectionEnd,'end')}else if(s==='\u0000'){input.value=''}else{input.setRangeText(s,a,b,'end')}input.dispatchEvent(new Event('input'));input.focus()}

@@ -71,9 +71,13 @@ speller:
     - derive/ab$/ag/
     - derive/([ie])m$/$1n/
     - derive/([ie])b$/$1d/
-    # 先天年：ien ied → ian iad
-    - derive/ien$/ian/
-    - derive/ied$/iad/
+    # 肩年煙：牙喉音 g k ng h 和零聲母後的 ien ied → ian iad（冤圓緣：可以只有零聲母變）；
+    # 唇音 b p m f、舌尖音 d t n l、齒音 z c s 後不變（bien dien lien zien sien、bied zied 照讀 ie）
+    - derive/^(ng|[gkh])?ien$/$1ian/
+    - derive/^(ng|[gkh])?ied$/$1iad/
+    # 戰纏善：zh ch sh 後的 en ed → an ad（不分 sh／s 的腔、或選 ian 的腔）
+    - derive/^([zcs])he([nd])$/$1ha$2/
+    - derive/^([zcs])he([nd])$/$1a$2/
     # 子詞思：ii → u
     - derive/ii$/u/
     # 飛杯配：b p m f v 後的 ui → i
@@ -115,3 +119,14 @@ key_binder:
       - key_bindings:/numbered_mode_switch
 recognizer:
   import_preset: default
+# 中英狀態只跟 Trime 鍵盤走（客／普鍵盤＝中文、英鍵盤＝西文）。Rime 默認按 Shift 會切成西文，
+# 在客／普鍵盤上點 ⇧ 就變成“打出英文字母”，所以這幾個鍵一律不切。
+ascii_composer:
+  good_old_caps_lock: true
+  switch_key:
+    Shift_L: noop
+    Shift_R: noop
+    Control_L: noop
+    Control_R: noop
+    Caps_Lock: noop
+    Eisu_toggle: noop

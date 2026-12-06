@@ -86,6 +86,16 @@ for k, v in gp.preset_keys().items():
     text, hit = re.subn(rf"\n  {re.escape(k)}: [^\n]*", lambda m: f"\n  {k}: {v}", text, count=1)
     if not hit:
         text = text.replace("\npreset_keys:\n", f"\npreset_keys:\n  {k}: {v}\n", 1)
+# 數字九宮格底排“返回”“符”：底排文字鍵一律 16（不寫字號，返回吃長標籤 22、符吃鍵字 24）
+NUM_BACK = "      - {click: Keyboard_default, key_back_color: num, key_text_color: ntb, round_corner: *round3, hilited_key_back_color: gnb"
+i = text.index("\n  number:\n")
+j = text.index(NUM_BACK, i)
+assert j < text.index("\n  numberb:\n")
+text = text[:j] + NUM_BACK.replace("{click: Keyboard_default,", '{click: Keyboard_default, key_text_size: "16",') + text[j + len(NUM_BACK):]
+NUM_SYM = "      - {click: Keyboard_bqrw, width: 12,"
+j = text.index(NUM_SYM, i)
+assert j < text.index("\n  numberb:\n")
+text = text[:j] + NUM_SYM.replace("width: 12,", 'width: 12, key_text_size: "16",') + text[j + len(NUM_SYM):]
 for n, rgb in SYNDICT.items():
     text, hit = re.subn(rf"(&color{n} )0x[0-9A-Fa-f]{{8}}", rf"\g<1>0xff{rgb}", text, count=1)
     assert hit == 1, f"找不到調色板 color{n}"

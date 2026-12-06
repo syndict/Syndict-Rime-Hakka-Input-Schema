@@ -4,7 +4,7 @@
 # 佈局 ID 等於方案 schema_id，Trime 切到該方案就換該鍵盤：
 #   meihui_hakka＝客家話 26 鍵（r→ng，j q x→zh ch sh）；meihui_hakka_k＝客家話自定義鍵盤；
 #   meihui_putong＝普通話（明月）26 鍵；meihui_en＝英文 26 鍵（ascii_mode）。
-# 底排：?123 🌐 ， 客／普／英 空格 。 回車。語言鍵點＝下一個（客→普→英→客），長按＝再下一個。
+# 底排：?123 ， 客／普／英 空格 。 回車。語言鍵點＝下一個（客→普→英→客），長按＝選輸入法（鍵上小地球）。
 # 頂欄 ⚙ 與長按空格開設置頁 meihui_settings：腔調設置、客家話鍵盤（26 鍵／自定義）、輸入法 App 設置。
 # 主題＝仿 Gboard（rime-android/theme），數字九宮格用主題自帶，頂欄、符號頁、emoji 頁由 rime-android/theme/gboard_parts.py 生成。
 patch:
@@ -12,6 +12,7 @@ patch:
     name: 客家話·26鍵
     author: 薪典 c.syndict
     ascii_mode: 0
+    reset_ascii_mode: true   # 不寫則沿用上次離開這塊鍵盤時的中英狀態，普通話鍵盤會變成打英文
     ascii_keyboard: meihui_en
     label_transform: none
     width: 10
@@ -38,7 +39,7 @@ patch:
       - {label: "k", click: "k", long_click: "(", swipe_up: "(", width: 10}
       - {label: "l", click: "l", long_click: ")", swipe_up: ")", width: 10}
       - {width: 5}
-      - {label: "ic@apple_keyboard_shift", click: Shift_L, key_back_color: bbs, key_text_color: tbs, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 15}
+      - {label: "'", click: "'", long_click: '/', swipe_up: '/', key_back_color: bbs, key_text_color: tbs, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 15}
       - {label: "z", click: "z", long_click: "*", swipe_up: "*", width: 10}
       - {label: "sh", click: "sh", long_click: "\"", swipe_up: "\"", width: 10}
       - {label: "c", click: "c", long_click: "'", swipe_up: "'", width: 10}
@@ -47,17 +48,17 @@ patch:
       - {label: "n", click: "n", long_click: "!", swipe_up: "!", width: 10}
       - {label: "m", click: "m", long_click: "?", swipe_up: "?", width: 10}
       - {label: "ic@backspace_outline", click: BackSpace, long_click: Escape, swipe_left: Escape, label_symbol: " ", key_back_color: bbs, key_text_color: tbs, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 15}
-      - {label: "?123", click: Keyboard_number, key_text_size: "16", key_back_color: num, key_text_color: ntb, round_corner: 50, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 14}
-      - {label: "ic@web", click: IME_switch, long_click: IME_last, label_symbol: " ", key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
-      - {label: "，", click: ",", popup: ["“", "‘", "＜", "（", "《", "「", "『", "【"], label_symbol: "“", key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
-      - {click: Lang_hakka, long_click: LangL_en, key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
-      - {click: Space_hakka, long_click: Keyboard_settings, swipe_left: Left, swipe_right: Right, label_symbol: " ", key_text_size: "14", key_back_color: bkg, key_text_color: tkg, hilited_key_back_color: bgn, hilited_key_text_color: tgn, width: 32}
-      - {label: "。", click: ".", popup: ["……", "？", "！", "、", "：", "；", "＿", "％", "＞", "》", "”", "’", "）", "」", "』", "】"], label_symbol: "…", key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
+      - {label: "?123", click: Keyboard_number, key_text_size: "16", key_text_offset_y: 3, key_back_color: num, key_text_color: ntb, round_corner: 50, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 14}
+      - {label: "，", click: ",", popup: ["“", "‘", "＜", "（", "《", "「", "『", "【"], label_symbol: "“", key_text_offset_y: 3, key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
+      - {click: Lang_hakka, long_click: IME_switch, label_symbol: "ic@web", key_text_size: "16", symbol_text_size: "12", key_text_offset_y: 3, key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 12}
+      - {click: Space_hakka, long_click: Keyboard_settings, swipe_left: Left, swipe_right: Right, label_symbol: " ", key_text_size: "16", key_text_offset_y: 3, key_back_color: bkg, key_text_color: tkg, hilited_key_back_color: bgn, hilited_key_text_color: tgn, width: 40}
+      - {label: "。", click: ".", popup: ["……", "？", "！", "、", "：", "；", "＿", "％", "＞", "》", "”", "’", "）", "」", "』", "】"], label_symbol: "…", key_text_offset_y: 3, key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
       - {click: Return, key_back_color: benter, key_text_color: tenter, round_corner: 50, hilited_key_back_color: benter, hilited_key_text_color: tenter, width: 14}
   "preset_keyboards/meihui_putong":
     name: 普通話·26鍵
     author: 薪典 c.syndict
     ascii_mode: 0
+    reset_ascii_mode: true   # 不寫則沿用上次離開這塊鍵盤時的中英狀態，普通話鍵盤會變成打英文
     ascii_keyboard: meihui_en
     label_transform: none
     width: 10
@@ -84,7 +85,7 @@ patch:
       - {label: "k", click: "k", long_click: "(", swipe_up: "(", width: 10}
       - {label: "l", click: "l", long_click: ")", swipe_up: ")", width: 10}
       - {width: 5}
-      - {label: "ic@apple_keyboard_shift", click: Shift_L, key_back_color: bbs, key_text_color: tbs, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 15}
+      - {label: "'", click: "'", long_click: '/', swipe_up: '/', key_back_color: bbs, key_text_color: tbs, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 15}
       - {label: "z", click: "z", long_click: "*", swipe_up: "*", width: 10}
       - {label: "x", click: "x", long_click: "\"", swipe_up: "\"", width: 10}
       - {label: "c", click: "c", long_click: "'", swipe_up: "'", width: 10}
@@ -93,17 +94,17 @@ patch:
       - {label: "n", click: "n", long_click: "!", swipe_up: "!", width: 10}
       - {label: "m", click: "m", long_click: "?", swipe_up: "?", width: 10}
       - {label: "ic@backspace_outline", click: BackSpace, long_click: Escape, swipe_left: Escape, label_symbol: " ", key_back_color: bbs, key_text_color: tbs, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 15}
-      - {label: "?123", click: Keyboard_number, key_text_size: "16", key_back_color: num, key_text_color: ntb, round_corner: 50, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 14}
-      - {label: "ic@web", click: IME_switch, long_click: IME_last, label_symbol: " ", key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
-      - {label: "，", click: ",", popup: ["“", "‘", "＜", "（", "《", "「", "『", "【"], label_symbol: "“", key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
-      - {click: Lang_putong, long_click: LangL_hakka, key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
-      - {click: Space_putong, long_click: Keyboard_settings, swipe_left: Left, swipe_right: Right, label_symbol: " ", key_text_size: "14", key_back_color: bkg, key_text_color: tkg, hilited_key_back_color: bgn, hilited_key_text_color: tgn, width: 32}
-      - {label: "。", click: ".", popup: ["……", "？", "！", "、", "：", "；", "＿", "％", "＞", "》", "”", "’", "）", "」", "』", "】"], label_symbol: "…", key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
+      - {label: "?123", click: Keyboard_number, key_text_size: "16", key_text_offset_y: 3, key_back_color: num, key_text_color: ntb, round_corner: 50, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 14}
+      - {label: "，", click: ",", popup: ["“", "‘", "＜", "（", "《", "「", "『", "【"], label_symbol: "“", key_text_offset_y: 3, key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
+      - {click: Lang_putong, long_click: IME_switch, label_symbol: "ic@web", key_text_size: "16", symbol_text_size: "12", key_text_offset_y: 3, key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 12}
+      - {click: Space_putong, long_click: Keyboard_settings, swipe_left: Left, swipe_right: Right, label_symbol: " ", key_text_size: "16", key_text_offset_y: 3, key_back_color: bkg, key_text_color: tkg, hilited_key_back_color: bgn, hilited_key_text_color: tgn, width: 40}
+      - {label: "。", click: ".", popup: ["……", "？", "！", "、", "：", "；", "＿", "％", "＞", "》", "”", "’", "）", "」", "』", "】"], label_symbol: "…", key_text_offset_y: 3, key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
       - {click: Return, key_back_color: benter, key_text_color: tenter, round_corner: 50, hilited_key_back_color: benter, hilited_key_text_color: tenter, width: 14}
   "preset_keyboards/meihui_en":
     name: English
     author: 薪典 c.syndict
     ascii_mode: 1
+    reset_ascii_mode: true   # 不寫則沿用上次離開這塊鍵盤時的中英狀態，普通話鍵盤會變成打英文
     label_transform: none
     width: 10
     height: 50
@@ -138,68 +139,65 @@ patch:
       - {label: "n", click: "n", long_click: "!", swipe_up: "!", width: 10}
       - {label: "m", click: "m", long_click: "?", swipe_up: "?", width: 10}
       - {label: "ic@backspace_outline", click: BackSpace, long_click: Escape, swipe_left: Escape, label_symbol: " ", key_back_color: bbs, key_text_color: tbs, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 15}
-      - {label: "?123", click: Keyboard_number, key_text_size: "16", key_back_color: num, key_text_color: ntb, round_corner: 50, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 14}
-      - {label: "ic@web", click: IME_switch, long_click: IME_last, label_symbol: " ", key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
-      - {label: ",", click: ",", popup: ["\"", "'", ";", ":", "(", ")", "-", "/"], label_symbol: "\"", key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
-      - {click: Lang_en, long_click: LangL_putong, key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
-      - {click: Space_en, long_click: Keyboard_settings, swipe_left: Left, swipe_right: Right, label_symbol: " ", key_text_size: "14", key_back_color: bkg, key_text_color: tkg, hilited_key_back_color: bgn, hilited_key_text_color: tgn, width: 32}
-      - {label: ".", click: ".", popup: ["?", "!", "@", "#", "&", "%", "*", "…"], label_symbol: "?", key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
+      - {label: "?123", click: Keyboard_number, key_text_size: "16", key_text_offset_y: 3, key_back_color: num, key_text_color: ntb, round_corner: 50, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 14}
+      - {label: ",", click: ",", popup: ["\"", "'", ";", ":", "(", ")", "-", "/"], label_symbol: "\"", key_text_offset_y: 3, key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
+      - {click: Lang_en, long_click: IME_switch, label_symbol: "ic@web", key_text_size: "16", symbol_text_size: "12", key_text_offset_y: 3, key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 12}
+      - {click: Space_en, long_click: Keyboard_settings, swipe_left: Left, swipe_right: Right, label_symbol: " ", key_text_size: "16", key_text_offset_y: 3, key_back_color: bkg, key_text_color: tkg, hilited_key_back_color: bgn, hilited_key_text_color: tgn, width: 40}
+      - {label: ".", click: ".", popup: ["?", "!", "@", "#", "&", "%", "*", "…"], label_symbol: "?", key_text_offset_y: 3, key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
       - {click: Return, key_back_color: benter, key_text_color: tenter, round_corner: 50, hilited_key_back_color: benter, hilited_key_text_color: tenter, width: 14}
   "preset_keyboards/meihui_hakka_k":
     name: 客家話·自定義鍵盤
     author: 薪典 c.syndict
     ascii_mode: 0
+    reset_ascii_mode: true
     ascii_keyboard: meihui_en
     label_transform: none
     width: 10
     height: 50
     keys:
-      - {label: "sh", click: "sh", long_click: "1", swipe_up: "1", width: 9.52}
-      - {label: "s", click: "s", long_click: "2", swipe_up: "2", width: 9.52}
-      - {label: "l", click: "l", long_click: "3", swipe_up: "3", width: 9.52}
-      - {label: "n", click: "n", long_click: "4", swipe_up: "4", width: 14.29}
-      - {label: "ng", click: "ng", long_click: "5", swipe_up: "5", width: 14.29}
-      - {label: "h", click: "h", long_click: "6", swipe_up: "6", width: 9.52}
-      - {label: "m", click: "m", long_click: "7", swipe_up: "7", width: 14.29}
-      - {label: "f", click: "f", long_click: "8", swipe_up: "8", width: 9.52}
-      - {label: "v", click: "v", long_click: "9", swipe_up: "9", width: 9.52}
-      - {label: "zh", click: "zh", long_click: "0", swipe_up: "0", width: 9.52}
-      - {label: "z", click: "z", long_click: "@", swipe_up: "@", width: 9.52}
-      - {label: "o", click: "o", long_click: "#", swipe_up: "#", width: 9.52}
-      - {label: "i", click: "i", long_click: "$", swipe_up: "$", width: 14.29}
-      - {label: "a", click: "a", long_click: "&", swipe_up: "&", width: 14.29}
-      - {label: "u", click: "u", long_click: "-", swipe_up: "-", width: 14.29}
-      - {label: "e", click: "e", long_click: "+", swipe_up: "+", width: 9.52}
-      - {label: "'", click: "'", long_click: '/', swipe_up: '/', width: 19.05}
-      - {label: "ic@apple_keyboard_shift", click: Shift_L, key_back_color: bbs, key_text_color: tbs, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 11.9}
-      - {label: "ch", click: "ch", long_click: "(", swipe_up: "(", width: 9.52}
-      - {label: "c", click: "c", long_click: ")", swipe_up: ")", width: 9.52}
-      - {label: "t", click: "t", long_click: "、", swipe_up: "、", width: 9.52}
-      - {label: "d", click: "d", long_click: ":", swipe_up: ":", width: 9.52}
-      - {label: "g", click: "g", long_click: ";", swipe_up: ";", width: 9.52}
-      - {label: "k", click: "k", long_click: "!", swipe_up: "!", width: 9.52}
-      - {label: "b", click: "b", long_click: "?", swipe_up: "?", width: 9.52}
-      - {label: "p", click: "p", long_click: "~", swipe_up: "~", width: 9.52}
-      - {label: "ic@backspace_outline", click: BackSpace, long_click: Escape, swipe_left: Escape, label_symbol: " ", key_back_color: bbs, key_text_color: tbs, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 11.9}
-      - {label: "?123", click: Keyboard_number, key_text_size: "16", key_back_color: num, key_text_color: ntb, round_corner: 50, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 14}
-      - {label: "ic@web", click: IME_switch, long_click: IME_last, label_symbol: " ", key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
-      - {label: "，", click: ",", popup: ["“", "‘", "＜", "（", "《", "「", "『", "【"], label_symbol: "“", key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
-      - {click: Lang_hakka, long_click: LangL_en, key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
-      - {click: Space_hakka, long_click: Keyboard_settings, swipe_left: Left, swipe_right: Right, label_symbol: " ", key_text_size: "14", key_back_color: bkg, key_text_color: tkg, hilited_key_back_color: bgn, hilited_key_text_color: tgn, width: 32}
-      - {label: "。", click: ".", popup: ["……", "？", "！", "、", "：", "；", "＿", "％", "＞", "》", "”", "’", "）", "」", "』", "】"], label_symbol: "…", key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
+      - {label: "sh", click: "sh", long_click: "1", swipe_up: "1", width: 10.25}
+      - {label: "s", click: "s", long_click: "2", swipe_up: "2", width: 10.25}
+      - {label: "t", click: "t", long_click: "3", swipe_up: "3", width: 10.25}
+      - {label: "l", click: "l", long_click: "4", swipe_up: "4", width: 10.25}
+      - {label: "n", click: "n", long_click: "5", swipe_up: "5", width: 12.82}
+      - {label: "ng", click: "ng", long_click: "6", swipe_up: "6", width: 12.82}
+      - {label: "m", click: "m", long_click: "7", swipe_up: "7", width: 12.82}
+      - {label: "f", click: "f", long_click: "8", swipe_up: "8", width: 10.25}
+      - {label: "v", click: "v", long_click: "9", swipe_up: "9", width: 10.25}
+      - {width: 5.12}
+      - {label: "zh", click: "zh", long_click: "0", swipe_up: "0", width: 10.25}
+      - {label: "z", click: "z", long_click: "@", swipe_up: "@", width: 10.25}
+      - {label: "k", click: "k", long_click: "!", swipe_up: "!", width: 10.25}
+      - {label: "o", click: "o", long_click: "#", swipe_up: "#", width: 10.25}
+      - {label: "i", click: "i", long_click: "$", swipe_up: "$", width: 12.82}
+      - {label: "a", click: "a", long_click: "&", swipe_up: "&", width: 12.82}
+      - {label: "u", click: "u", long_click: "-", swipe_up: "-", width: 12.82}
+      - {label: "e", click: "e", long_click: "+", swipe_up: "+", width: 10.25}
+      - {width: 5.12}
+      - {label: "'", click: "'", long_click: '/', swipe_up: '/', key_back_color: bbs, key_text_color: tbs, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10.25}
+      - {label: "ch", click: "ch", long_click: "(", swipe_up: "(", width: 10.25}
+      - {label: "c", click: "c", long_click: ")", swipe_up: ")", width: 10.25}
+      - {label: "p", click: "p", long_click: "~", swipe_up: "~", width: 10.25}
+      - {label: "d", click: "d", long_click: ":", swipe_up: ":", width: 12.82}
+      - {label: "g", click: "g", long_click: ";", swipe_up: ";", width: 12.82}
+      - {label: "b", click: "b", long_click: "?", swipe_up: "?", width: 12.82}
+      - {label: "h", click: "h", long_click: "、", swipe_up: "、", width: 10.25}
+      - {label: "ic@backspace_outline", click: BackSpace, long_click: Escape, swipe_left: Escape, label_symbol: " ", key_back_color: bbs, key_text_color: tbs, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10.25}
+      - {label: "?123", click: Keyboard_number, key_text_size: "16", key_text_offset_y: 3, key_back_color: num, key_text_color: ntb, round_corner: 50, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 14}
+      - {label: "，", click: ",", popup: ["“", "‘", "＜", "（", "《", "「", "『", "【"], label_symbol: "“", key_text_offset_y: 3, key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
+      - {click: Lang_hakka, long_click: IME_switch, label_symbol: "ic@web", key_text_size: "16", symbol_text_size: "12", key_text_offset_y: 3, key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 12}
+      - {click: Space_hakka, long_click: Keyboard_settings, swipe_left: Left, swipe_right: Right, label_symbol: " ", key_text_size: "16", key_text_offset_y: 3, key_back_color: bkg, key_text_color: tkg, hilited_key_back_color: bgn, hilited_key_text_color: tgn, width: 40}
+      - {label: "。", click: ".", popup: ["……", "？", "！", "、", "：", "；", "＿", "％", "＞", "》", "”", "’", "）", "」", "』", "】"], label_symbol: "…", key_text_offset_y: 3, key_back_color: bgn, key_text_color: tgn, hilited_key_back_color: gnb, hilited_key_text_color: tgn, width: 10}
       - {click: Return, key_back_color: benter, key_text_color: tenter, round_corner: 50, hilited_key_back_color: benter, hilited_key_text_color: tenter, width: 14}
   # 語言鍵：客→普→英→客。切方案靠 Lua（meihui_accent_processor）收快捷鍵；再補一個“返回”讓 Trime 換回該方案的鍵盤
   "preset_keys/Lang_hakka": {label: "客", functional: false, text: "{Shift+Alt+F3}{Keyboard_default}"}
   "preset_keys/Lang_putong": {label: "普", functional: false, send: Eisu_toggle, select: meihui_en}
   "preset_keys/Lang_en": {label: "英", functional: false, text: "{Shift+Alt+F2}{Keyboard_default}"}
-  "preset_keys/LangL_en": {label: "英", functional: false, send: Eisu_toggle, select: meihui_en}
-  "preset_keys/LangL_hakka": {label: "客", functional: false, text: "{Shift+Alt+F2}{Keyboard_default}"}
-  "preset_keys/LangL_putong": {label: "普", functional: false, text: "{Shift+Alt+F3}{Keyboard_default}"}
   "preset_keys/Space_hakka": {label: "梅惠客家話", functional: false, repeatable: false, send: space}
   "preset_keys/Space_putong": {label: "普通話", functional: false, repeatable: false, send: space}
   "preset_keys/Space_en": {label: "English", functional: false, repeatable: false, send: space}
-  # 🌐：主題自帶 IME_switch（不寫 select）彈系統“選擇輸入法”框，IME_last（select: .last）切回上一個；
-  # 模擬器實測，別信 jadx 反編譯出來的條件（是反的）。英文狀態鍵面顯示動作 label，所以動作也要圖標
+  # 語言鍵長按：主題自帶 IME_switch（不寫 select）彈系統“選擇輸入法”框；
+  # 模擬器實測，別信 jadx 反編譯出來的條件（是反的）。
   "preset_keys/IME_switch/label": "ic@web"
   "preset_keys/BackSpace/label": "ic@backspace_outline"
   "preset_keys/Shift_L/label": "ic@apple_keyboard_shift"
@@ -215,12 +213,12 @@ patch:
     height: 50
     keys:
       - {label: "腔調設置", click: Keyboard_accent, key_text_size: "18", width: 100}
-      - {label: "客家話鍵盤：26 鍵", click: Kb_hakka26, key_text_size: "18", width: 50}
-      - {label: "客家話鍵盤：自定義", click: Kb_hakka_custom, key_text_size: "18", width: 50}
+      - {label: "客家話 26 鍵", click: Kb_hakka26, key_text_size: "18", width: 50}
+      - {label: "客家話自定義鍵盤", click: Kb_hakka_custom, key_text_size: "18", width: 50}
       - {label: "輸入法 App 設置（主題、按鍵音等）", click: Settings, key_text_size: "18", width: 100}
       - {label: "返回", click: Keyboard_default, key_text_size: "18", width: 100}
-  "preset_keys/Kb_hakka26": {label: "客家話鍵盤：26 鍵", text: "{Control+Alt+F12}{Keyboard_default}"}
-  "preset_keys/Kb_hakka_custom": {label: "客家話鍵盤：自定義", text: "{Shift+Alt+F1}{Keyboard_default}"}
+  "preset_keys/Kb_hakka26": {label: "客家話 26 鍵", text: "{Control+Alt+F12}{Keyboard_default}"}
+  "preset_keys/Kb_hakka_custom": {label: "客家話自定義鍵盤", text: "{Shift+Alt+F1}{Keyboard_default}"}
   # 腔調設置頁
   "preset_keys/Keyboard_accent":
     label: "腔調"
@@ -237,10 +235,10 @@ patch:
     width: 50
     height: 64
     keys:
-      - {label: "是否區分 詩(shi)／西(si)？", click: AccentQ_accent_s1, width: 100}
-      - {label: "區分", click: Accent_accent_s1_0, width: 50}
-      - {label: "不區分", click: Accent_accent_s1_1, width: 50}
-      - {label: "返回", click: Keyboard_accent_back, width: 100}
+      - {label: "是否區分 詩(shi)／西(si)？", click: AccentQ_accent_s1, key_text_size: "18", width: 100}
+      - {label: "區分", click: Accent_accent_s1_0, key_text_size: "20", width: 50}
+      - {label: "不區分", click: Accent_accent_s1_1, key_text_size: "20", width: 50}
+      - {label: "返回", click: Keyboard_accent_back, key_text_size: "18", width: 100}
   "preset_keys/AccentQ_accent_s1":
     label: "是否區分 詩(shi)／西(si)？"
     send: VoidSymbol
@@ -264,10 +262,10 @@ patch:
     width: 50
     height: 64
     keys:
-      - {label: "是否區分 詩(shi)／師(sii)？", click: AccentQ_accent_s2, width: 100}
-      - {label: "區分", click: Accent_accent_s2_0, width: 50}
-      - {label: "不區分", click: Accent_accent_s2_1, width: 50}
-      - {label: "返回", click: Keyboard_accent_back, width: 100}
+      - {label: "是否區分 詩(shi)／師(sii)？", click: AccentQ_accent_s2, key_text_size: "18", width: 100}
+      - {label: "區分", click: Accent_accent_s2_0, key_text_size: "20", width: 50}
+      - {label: "不區分", click: Accent_accent_s2_1, key_text_size: "20", width: 50}
+      - {label: "返回", click: Keyboard_accent_back, key_text_size: "18", width: 100}
   "preset_keys/AccentQ_accent_s2":
     label: "是否區分 詩(shi)／師(sii)？"
     send: VoidSymbol
@@ -284,10 +282,10 @@ patch:
     width: 50
     height: 64
     keys:
-      - {label: "老、豪、寶的韻母讀？", click: AccentQ_accent_a, width: 100}
-      - {label: "au", click: Accent_accent_a_0, width: 50}
-      - {label: "o", click: Accent_accent_a_1, width: 50}
-      - {label: "返回", click: Keyboard_accent_back, width: 100}
+      - {label: "老、豪、寶的韻母讀？", click: AccentQ_accent_a, key_text_size: "18", width: 100}
+      - {label: "au", click: Accent_accent_a_0, key_text_size: "20", width: 50}
+      - {label: "o", click: Accent_accent_a_1, key_text_size: "20", width: 50}
+      - {label: "返回", click: Keyboard_accent_back, key_text_size: "18", width: 100}
   "preset_keys/AccentQ_accent_a":
     label: "老、豪、寶的韻母讀？"
     send: VoidSymbol
@@ -307,10 +305,10 @@ patch:
     width: 50
     height: 64
     keys:
-      - {label: "是否區分 三(sam)／生(sang)？", click: AccentQ_accent_m, width: 100}
-      - {label: "區分", click: Accent_accent_m_0, width: 50}
-      - {label: "不區分", click: Accent_accent_m_1, width: 50}
-      - {label: "返回", click: Keyboard_accent_back, width: 100}
+      - {label: "是否區分 三(sam)／生(sang)？", click: AccentQ_accent_m, key_text_size: "18", width: 100}
+      - {label: "區分", click: Accent_accent_m_0, key_text_size: "20", width: 50}
+      - {label: "不區分", click: Accent_accent_m_1, key_text_size: "20", width: 50}
+      - {label: "返回", click: Keyboard_accent_back, key_text_size: "18", width: 100}
   "preset_keys/AccentQ_accent_m":
     label: "是否區分 三(sam)／生(sang)？"
     send: VoidSymbol
@@ -330,22 +328,45 @@ patch:
     width: 50
     height: 64
     keys:
-      - {label: "先、天、年的韻母讀？", click: AccentQ_accent_n, width: 100}
-      - {label: "ien", click: Accent_accent_n_0, width: 50}
-      - {label: "ian", click: Accent_accent_n_1, width: 50}
-      - {label: "返回", click: Keyboard_accent_back, width: 100}
+      - {label: "肩、年、煙的韻母讀？", click: AccentQ_accent_n, key_text_size: "18", width: 100}
+      - {label: "ien", click: Accent_accent_n_0, key_text_size: "20", width: 50}
+      - {label: "ian", click: Accent_accent_n_1, key_text_size: "20", width: 50}
+      - {label: "返回", click: Keyboard_accent_back, key_text_size: "18", width: 100}
   "preset_keys/AccentQ_accent_n":
-    label: "先、天、年的韻母讀？"
+    label: "肩、年、煙的韻母讀？"
     send: VoidSymbol
   "preset_keys/Accent_accent_n_0":
     label: "ien"
-    text: "{Control+Shift+F8}{AccentGo_accent_i}"
-  "preset_keys/AccentGo_accent_i":
+    text: "{Control+Shift+F8}{AccentGo_accent_y}"
+  "preset_keys/AccentGo_accent_y":
     send: Eisu_toggle
-    select: accent_i
+    select: accent_y
   "preset_keys/Accent_accent_n_1":
     label: "ian"
     text: "{Control+Shift+F9}{AccentGo_accent_i}"
+  "preset_keys/AccentGo_accent_i":
+    send: Eisu_toggle
+    select: accent_i
+  "preset_keyboards/accent_y":
+    name: 腔調設置
+    ascii_mode: 0
+    label_transform: none
+    width: 50
+    height: 64
+    keys:
+      - {label: "冤、圓、緣讀？", click: AccentQ_accent_y, key_text_size: "18", width: 100}
+      - {label: "ien／ren", click: Accent_accent_y_0, key_text_size: "20", width: 50}
+      - {label: "ian／ran", click: Accent_accent_y_1, key_text_size: "20", width: 50}
+      - {label: "返回", click: Keyboard_accent_back, key_text_size: "18", width: 100}
+  "preset_keys/AccentQ_accent_y":
+    label: "冤、圓、緣讀？"
+    send: VoidSymbol
+  "preset_keys/Accent_accent_y_0":
+    label: "ien／ren"
+    text: "{Shift+Alt+F4}{AccentGo_accent_i}"
+  "preset_keys/Accent_accent_y_1":
+    label: "ian／ran"
+    text: "{Shift+Alt+F5}{AccentGo_accent_i}"
   "preset_keyboards/accent_i":
     name: 腔調設置
     ascii_mode: 0
@@ -353,10 +374,10 @@ patch:
     width: 50
     height: 64
     keys:
-      - {label: "子、詞、思的韻母讀？", click: AccentQ_accent_i, width: 100}
-      - {label: "ii（同普通話）", click: Accent_accent_i_0, width: 50}
-      - {label: "u", click: Accent_accent_i_1, width: 50}
-      - {label: "返回", click: Keyboard_accent_back, width: 100}
+      - {label: "子、詞、思的韻母讀？", click: AccentQ_accent_i, key_text_size: "18", width: 100}
+      - {label: "ii（同普通話）", click: Accent_accent_i_0, key_text_size: "20", width: 50}
+      - {label: "u", click: Accent_accent_i_1, key_text_size: "20", width: 50}
+      - {label: "返回", click: Keyboard_accent_back, key_text_size: "18", width: 100}
   "preset_keys/AccentQ_accent_i":
     label: "子、詞、思的韻母讀？"
     send: VoidSymbol
@@ -376,10 +397,10 @@ patch:
     width: 50
     height: 64
     keys:
-      - {label: "飛、杯、配的韻母讀？", click: AccentQ_accent_u, width: 100}
-      - {label: "ui", click: Accent_accent_u_0, width: 50}
-      - {label: "i", click: Accent_accent_u_1, width: 50}
-      - {label: "返回", click: Keyboard_accent_back, width: 100}
+      - {label: "飛、杯、配的韻母讀？", click: AccentQ_accent_u, key_text_size: "18", width: 100}
+      - {label: "ui", click: Accent_accent_u_0, key_text_size: "20", width: 50}
+      - {label: "i", click: Accent_accent_u_1, key_text_size: "20", width: 50}
+      - {label: "返回", click: Keyboard_accent_back, key_text_size: "18", width: 100}
   "preset_keys/AccentQ_accent_u":
     label: "飛、杯、配的韻母讀？"
     send: VoidSymbol
@@ -399,10 +420,10 @@ patch:
     width: 50
     height: 64
     keys:
-      - {label: "頭、狗的韻母讀？", click: AccentQ_accent_e, width: 100}
-      - {label: "eu", click: Accent_accent_e_0, width: 50}
-      - {label: "ei", click: Accent_accent_e_1, width: 50}
-      - {label: "返回", click: Keyboard_accent_back, width: 100}
+      - {label: "頭、狗的韻母讀？", click: AccentQ_accent_e, key_text_size: "18", width: 100}
+      - {label: "eu", click: Accent_accent_e_0, key_text_size: "20", width: 50}
+      - {label: "ei", click: Accent_accent_e_1, key_text_size: "20", width: 50}
+      - {label: "返回", click: Keyboard_accent_back, key_text_size: "18", width: 100}
   "preset_keys/AccentQ_accent_e":
     label: "頭、狗的韻母讀？"
     send: VoidSymbol
@@ -422,11 +443,11 @@ patch:
     width: 50
     height: 64
     keys:
-      - {label: "朝、超、燒的韻母讀？", click: AccentQ_accent_c, width: 100}
-      - {label: "au", click: Accent_accent_c_0, width: 34}
-      - {label: "eu", click: Accent_accent_c_1, width: 33}
-      - {label: "ei", click: Accent_accent_c_2, width: 33}
-      - {label: "返回", click: Keyboard_accent_back, width: 100}
+      - {label: "朝、超、燒的韻母讀？", click: AccentQ_accent_c, key_text_size: "18", width: 100}
+      - {label: "au", click: Accent_accent_c_0, key_text_size: "20", width: 34}
+      - {label: "eu", click: Accent_accent_c_1, key_text_size: "20", width: 33}
+      - {label: "ei", click: Accent_accent_c_2, key_text_size: "20", width: 33}
+      - {label: "返回", click: Keyboard_accent_back, key_text_size: "18", width: 100}
   "preset_keys/AccentQ_accent_c":
     label: "朝、超、燒的韻母讀？"
     send: VoidSymbol
@@ -449,11 +470,11 @@ patch:
     width: 50
     height: 64
     keys:
-      - {label: "街、界、皆讀？", click: AccentQ_accent_j, width: 100}
-      - {label: "giai", click: Accent_accent_j_0, width: 34}
-      - {label: "gai", click: Accent_accent_j_1, width: 33}
-      - {label: "ge", click: Accent_accent_j_2, width: 33}
-      - {label: "返回", click: Keyboard_accent_back, width: 100}
+      - {label: "街、界、皆讀？", click: AccentQ_accent_j, key_text_size: "18", width: 100}
+      - {label: "giai", click: Accent_accent_j_0, key_text_size: "20", width: 34}
+      - {label: "gai", click: Accent_accent_j_1, key_text_size: "20", width: 33}
+      - {label: "ge", click: Accent_accent_j_2, key_text_size: "20", width: 33}
+      - {label: "返回", click: Keyboard_accent_back, key_text_size: "18", width: 100}
   "preset_keys/AccentQ_accent_j":
     label: "街、界、皆讀？"
     send: VoidSymbol
@@ -476,10 +497,10 @@ patch:
     width: 50
     height: 64
     keys:
-      - {label: "一、姨、影的聲母是？", click: AccentQ_accent_r, width: 100}
-      - {label: "i", click: Accent_accent_r_0, width: 50}
-      - {label: "r", click: Accent_accent_r_1, width: 50}
-      - {label: "返回", click: Keyboard_accent_back, width: 100}
+      - {label: "一、姨、影的聲母是？", click: AccentQ_accent_r, key_text_size: "18", width: 100}
+      - {label: "i", click: Accent_accent_r_0, key_text_size: "20", width: 50}
+      - {label: "r", click: Accent_accent_r_1, key_text_size: "20", width: 50}
+      - {label: "返回", click: Keyboard_accent_back, key_text_size: "18", width: 100}
   "preset_keys/AccentQ_accent_r":
     label: "一、姨、影的聲母是？"
     send: VoidSymbol
@@ -494,3 +515,5 @@ patch:
     text: "{Control+Alt+F11}{AccentGo_meihui_settings}"
   # 多字元標籤（sh、ng…）與單字母同一字號；鍵盤層級的 key_long_text_size Trime 不認，只能改全局
   "style/key_long_text_size": 22
+  # 每換一個輸入框，按當前鍵盤的 ascii_mode 重置中英（客／普＝中文）
+  "style/reset_ascii_mode_on_focus_change": true
