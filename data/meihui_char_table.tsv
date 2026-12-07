@@ -1870,9 +1870,6 @@ id	dialect	pinyin
 1951	瀈	fui1
 1952	㫎	fui1
 1953	𤟤	fui1
-1954	揮	fi1
-1955	輝	fi1
-1956	徽	fi1
 1957	圍	vui2
 1958	幃	vui2
 1959	韋	vui2
@@ -1897,8 +1894,6 @@ id	dialect	pinyin
 1978	𥇖	fui1
 1979	菲	fui1
 1980	騑	fui1
-1981	妃	fi1
-1982	菲	fi1
 1983	非	fui1
 1984	猆	fui1
 1985	扉	fui1
@@ -1911,9 +1906,6 @@ id	dialect	pinyin
 1992	餥	fui1
 1993	飛	fui1
 1994	飛	bui1
-1995	非	fi1
-1996	飛	bi1
-1997	飛	fi1
 1999	腓	fui2
 2000	䈈	fui2
 2001	淝	fui2
@@ -1922,7 +1914,6 @@ id	dialect	pinyin
 2004	蟦	fui2
 2005	肥	pui2
 2006	蜰	pui2
-2007	肥	pi2
 2011	威	vui1
 2012	葳	vui1
 2013	隇	vui1
@@ -3428,10 +3419,6 @@ id	dialect	pinyin
 3640	𤜡	fui2
 3641	𩢱	fui2
 3642	茴	fui2
-3643	回	fi2
-3644	迴	fi2
-3645	蛔	fi2
-3646	茴	fi2
 3647	枚	moi2
 3648	梅	moi2
 3649	媒	moi2
@@ -14831,7 +14818,7 @@ id	dialect	pinyin
 16008	粊	bi4
 16009	䉾	bi4
 16010	𡛗	bi4
-16011	費	fi4
+16011	費	fui4
 16013	匱	kui4
 16014	蕢	kui4
 16015	臾𠀐	kui4
@@ -15225,7 +15212,6 @@ id	dialect	pinyin
 16450	䟛	fui4
 16451	沸	bui4
 16452	疿	bui4
-16453	費	fui4
 16454	髴	fui4
 16455	靅	fui4
 16456	𣙿	fui4
@@ -15268,7 +15254,6 @@ id	dialect	pinyin
 16494	𥄱	fui4
 16495	䀟	fui4
 16496	黂	fui4
-16497	翡	fi4
 16504	旣既	gi4
 16505	曁暨	gi4
 16506	禨	gi4
@@ -15869,7 +15854,6 @@ id	dialect	pinyin
 17191	譓	fui4
 17192	鏸	fui4
 17193	𦒎	fui4
-17194	慧	fi4
 17195	桂	gui4
 17196	昋	gui4
 17197	炅	gui4
@@ -16253,7 +16237,6 @@ id	dialect	pinyin
 17605	繪	kuai4
 17606	檜	voi4
 17607	會	fui4
-17608	會	fi4
 17609	兌	tui3
 17610	兊	toi4
 17611	綐	toi4
@@ -16596,9 +16579,6 @@ id	dialect	pinyin
 17988	𩔁	fui4
 17989	詯	fui4
 17990	𣴵	fui4
-17991	悔	fi4
-17992	誨	fi4
-17993	晦	fi4
 17994	碓	doi4
 17995	對	dui4
 17996	𡭊	dui4
@@ -16777,7 +16757,6 @@ id	dialect	pinyin
 18193	杮	fui4
 18194	㤄	fui4
 18195	䑔	fui4
-18196	肺	fi4
 18197	穢	ve4
 18198	薉	vui4
 18199	濊	vui4
@@ -24161,7 +24140,6 @@ id	dialect	pinyin
 26398	𦾽	tab6
 26399	𧌏	tab6
 26400	眔𥄳	tab6
-26401	踏	tab5
 26402	錔	tab5
 26403	嚃	tab5
 26404	䓠	tab5
@@ -25040,7 +25018,7 @@ id	dialect	pinyin
 27358	捶	chui2
 27360	重	dong4
 27361	訂	din3
-27362	痱	fi1
+27362	痱	fui1
 27363	幎	miang1
 27364	了	liau4
 27365	泄	sied5
@@ -25094,7 +25072,6 @@ id	dialect	pinyin
 27414	泥	ngi2
 27415	蛙	guai3
 27416	竵	fe3
-27417	匯	fi4
 27418	陪	boi2
 27419	材	coi4
 27420	裁	coi4
@@ -25168,7 +25145,7 @@ id	dialect	pinyin
 27492	弛	ie1
 27493	團	ton2
 27495	揆	kui2
-27497	匪	fi1
+27497	匪	fui1
 27498	阻	ca4
 27499	脯	pu2
 27500	拊	fu4
@@ -25513,7 +25490,6 @@ id	dialect	pinyin
 27860	嘀	di2
 27861	嘀	di4
 27862	嘀	did6
-27863	背	bi4
 27864	哆	do2
 27865	凝	ken4
 27866	裁	cai2

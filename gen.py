@@ -23,19 +23,29 @@ DATA = HERE / "data"
 DIST = HERE / "dist"
 REPORT = HERE / "report"
 SCHEMA_ID = "meihui_hakka"
-VERSION = "2026.12.03"
+VERSION = "2026.12.07"
 LUNA_URL = "https://raw.githubusercontent.com/rime/rime-luna-pinyin/master/luna_pinyin.dict.yaml"
-# 明月詞庫本身不帶字頻，明月拼音的詞頻來自 Rime 八股文 essay.txt（同為 LGPL-3.0，取自 Squirrel 內建）。
+# 明月詞庫本身不帶字頻，明月拼音的詞頻來自 Rime 八股文 essay.txt（同為 LGPL-3.0）。
+# 必須和 APK 普通話用的是同一份（Trime 3.3.13 內建，44 萬詞），客家話、普通話的詞頻才一致；
+# 2026-12-07 前誤用 Mac Squirrel 內建的舊版（31 萬詞）。
 ESSAY_PATH = "essay.txt"
+# 站上說法的底分：要高過八股文最高字頻（的 482 萬），站上詞才永遠排在自動注音詞前。
+SITE_BASE = 10_000_000
 
 
-def load_char_freq():
-    """八股文單字頻率 → 0–99 的對數分：單字候選按它排，生僻字（無頻率）一律 0、排在最後。"""
+def load_char_counts():
+    """八股文單字原始次數。"""
     freq = {}
     for line in (DATA / ESSAY_PATH).read_text(encoding="utf-8").splitlines():
         parts = line.split("\t")
         if len(parts) == 2 and len(parts[0]) == 1 and parts[1].isdigit():
             freq[parts[0]] = int(parts[1])
+    return freq
+
+
+def load_char_freq():
+    """八股文單字頻率 → 0–99 的對數分：只用來排站上單字的先後（站上詞底分相同，只比這一點）。"""
+    freq = load_char_counts()
     top = math.log1p(max(freq.values()))
     return {ch: round(99 * math.log1p(n) / top, 3) for ch, n in freq.items()}
 
@@ -231,7 +241,7 @@ def build_readings(rows):
     # 梅惠字表正本＝站上字表重判表 mh_char_rejudge（全站只有這一張，翻譯也讀它）。
     # data/meihui_char_table.tsv 由 fetch_char_table.sh 導出，按取音優先序排；每個字的全部讀音都收，
     # 第一個讀音同網站翻譯的首選，用來給明月詞自動注音。
-    first_readings = {}
+    table_order = defaultdict(list)
     char_table = DATA / "meihui_char_table.tsv"
     with char_table.open(encoding="utf-8") as f:
         for row in csv.reader(f, delimiter="\t"):
@@ -250,20 +260,339 @@ def build_readings(rows):
                 syl = parsed[0]
                 char_scores[ch][syl] += 0.05
                 char_sources[ch][syl].add("梅惠字表")
-                if ch not in first_readings:
-                    first_readings[ch] = syl
+                if syl not in table_order[ch]:
+                    table_order[ch].append(syl)
 
-    defaults = {ch: min(v, key=lambda s: (-v[s], s)) for ch, v in char_scores.items()}
-    for ch, syl in first_readings.items():
-        defaults.setdefault(ch, syl)
-    return direct, char_scores, char_sources, defaults, initial_load, body_load, rejected
+    for ch, syl in USER_CHARS.items():
+        if syl not in table_order[ch]:
+            table_order[ch].append(syl)
+            char_scores[ch][syl] += 0.05
+            char_sources[ch][syl].add("用戶指定")
+
+    # 首選讀音（給明月詞自動注音用）：字表收了的字只在字表讀音裏挑，
+    # 詞表加權（不分聲調）定先後，平手按字表取音優先序。
+    # 詞表裏字表沒收的讀音多是訓讀、借字（咖大目珠 gia、佢寫“他”gi），只當又讀，不當首選。
+    def table_weight(ch, syl):
+        bare = toneless(syl)
+        return sum(w for s, w in char_scores[ch].items() if toneless(s) == bare)
+
+    defaults = {}
+    for ch, v in char_scores.items():
+        listed = table_order.get(ch)
+        if listed:
+            defaults[ch] = min(listed, key=lambda s: (-table_weight(ch, s), listed.index(s)))
+        else:
+            defaults[ch] = min(v, key=lambda s: (-v[s], s))
+    return direct, char_scores, char_sources, defaults, initial_load, body_load, rejected, table_order
 
 
-def build_entries(luna_entries, direct, char_scores, defaults):
+# ── 多音字按詞取音 ──────────────────────────────────────────────
+# 明月詞逐字注音時，多音字依次按：
+#   1. 字表例詞：釋義、備註裏的“投～”“見“咖～””（～換成字頭），明月詞含這個例詞就用該讀音；
+#   2. 普通話對應：例詞在明月裏的普通話讀音給出“普通話音→客家音”（降 xiang→hong、jiang→gong），
+#      沒有例詞的普通話音按聲韻對應規律推（只用在普通話也多音的字）；
+#   3. 都判斷不出：用該字首選讀音（PREFERRED 指定的優先）。
+# 判斷不出時的首選（2026-12-07 用戶指定）。
+PREFERRED = {"啡": "fui", "參": "cam", "降": "gong", "仔": "zai", "賈": "ga", "毀": "kui",
+             "這": "zhe", "那": "na", "他": "ta", "整": "zhin", "麼": "mo"}
+# 用戶指定的詞音（2026-12-07），最優先：明月詞含這些詞就用這個讀音（什麼樣 → shin mo iong）。
+# 字表沒收的音（什 shin、麼 mo 在這些詞裏）也照用。
+USER_WORDS = {"什麼": "shin mo", "爲什麼": "vui shin mo", "怎麼辦": "zen mo pan"}
+# 字表沒收、用戶給了讀音的字（怎 zen3，見 怎麼辦），當字表讀音用。
+USER_CHARS = {"怎": "zen3"}
+LUNA_FILES = ["luna_pinyin.dict.yaml", "luna_pinyin_local.dict.yaml", "luna_pinyin_user.txt"]
+MANDARIN_RE = re.compile(r"^(zh|ch|sh|[bpmfdtnlgkhjqxrzcswy])?([a-z]*)$")
+EXAMPLE_RUN = re.compile(r"[～㐀-鿿\U00020000-\U0003ffff]+")
+# 字頭例詞只取“～”寫法；釋義裏直接寫出字頭的短詞（人參、實行）也算，備註不算（常引他處讀法）。
+LITERAL_EXAMPLE_MAX = 3
+# 普通話某音只在一個讀音佔這麼多時，明月沒寫讀音的詞才按它推（降 jiang 99%）。
+DOMINANT_PCT = 80.0
+# 聲韻對應推讀音：最好的讀音要比第二好的可能大這麼多倍才採用。
+PHONETIC_MARGIN = math.log(4)
+
+
+def load_mandarin():
+    """明月拼音：單字讀音（百分比；沒寫當 100%）和明月寫明讀音的詞。"""
+    char_m = defaultdict(dict)
+    word_m = defaultdict(set)
+    for name in LUNA_FILES:
+        path = DATA / name
+        if not path.exists():
+            continue
+        started = not name.endswith(".yaml")
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not started:
+                started = line.strip() == "..."
+                continue
+            if not line.strip() or line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            if len(parts) < 2:
+                continue
+            word, syls = parts[0], tuple(parts[1].split())
+            if len(word) != len(syls):
+                continue
+            if len(word) == 1:
+                raw = parts[2].strip() if len(parts) > 2 else ""
+                pct = float(raw[:-1]) if raw.endswith("%") else None
+                old = char_m[word].get(syls[0])
+                char_m[word][syls[0]] = pct if old is None else (old if pct is None else max(old, pct))
+            else:
+                word_m[word].add(syls)
+    return char_m, word_m
+
+
+def mandarin_readings(char_m, ch):
+    """該字普通話讀音裏沒標 0% 的。"""
+    return [m for m, pct in char_m.get(ch, {}).items() if pct is None or pct > 0]
+
+
+def load_examples():
+    """字表例詞 → {字: {例詞: 客家讀音（不帶調）}}；同一例詞配到兩個讀音的不用。"""
+    found = defaultdict(lambda: defaultdict(set))
+    path = DATA / "meihui_char_gloss.tsv"
+    with path.open(encoding="utf-8") as f:
+        for row in csv.reader(f, delimiter="\t", quoting=csv.QUOTE_NONE):
+            if len(row) < 5 or row[0] == "id" or len(row[1]) != 1:
+                continue
+            head = row[1]
+            parsed = parse_pinyin(row[2].split("/")[0].strip())
+            if not parsed or len(parsed) != 1:
+                continue
+            bare = toneless(parsed[0])
+            for text, literal_ok in ((row[3], True), (row[4], False)):
+                for run in EXAMPLE_RUN.findall(text):
+                    if "～" in run:
+                        word = run.replace("～", head)
+                    elif literal_ok and head in run and len(run) <= LITERAL_EXAMPLE_MAX:
+                        word = run
+                    else:
+                        continue
+                    if len(word) >= 2:
+                        found[head][word].add(bare)
+    return {ch: {w: next(iter(hs)) for w, hs in ws.items() if len(hs) == 1} for ch, ws in found.items()}
+
+
+def split_mandarin(syl: str):
+    m = MANDARIN_RE.match(syl)
+    return (m.group(1) or "", m.group(2)) if m else ("", syl)
+
+
+def split_hakka(bare: str):
+    m = SYL_RE.match(bare)
+    return (m.group(1) or "", (m.group(2) or "") + (m.group(3) or "")) if m else ("", bare)
+
+
+def train_correspondence(char_m, table_order):
+    """普通話、客家話都只有一個讀音的字 → 聲母、韻母對應的條件概率（加 0.5 平滑）。"""
+    ini, fin = defaultdict(Counter), defaultdict(Counter)
+    for ch, listed in table_order.items():
+        ms = mandarin_readings(char_m, ch)
+        hs = {toneless(s) for s in listed}
+        if len(ms) != 1 or len(hs) != 1:
+            continue
+        mi, mf = split_mandarin(ms[0])
+        hi, hf = split_hakka(next(iter(hs)))
+        ini[mi][hi] += 1
+        fin[mf][hf] += 1
+
+    def prob(table, a, b):
+        row = table.get(a, Counter())
+        return math.log((row[b] + 0.5) / (sum(row.values()) + 0.5 * 60))
+
+    def score(m: str, bare: str):
+        (mi, mf), (hi, hf) = split_mandarin(m), split_hakka(bare)
+        return prob(ini, mi, hi) + prob(fin, mf, hf)
+    return score
+
+
+def build_mandarin_map(char_m, word_m, examples, table_order, score):
+    """普通話也多音的客家多音字：{字: {普通話音: 客家讀音}}，對不上的普通話音不收。"""
+    mapping = {}
+    for ch, listed in table_order.items():
+        hs = list(dict.fromkeys(toneless(s) for s in listed))
+        ms = mandarin_readings(char_m, ch)
+        if len(hs) < 2 or len(ms) < 2:
+            continue
+        votes = defaultdict(Counter)
+        for word, bare in examples.get(ch, {}).items():
+            for code in word_m.get(word, ()):
+                for i, c in enumerate(word):
+                    if c == ch:
+                        votes[code[i]][bare] += 1
+        picked = {}
+        has_votes = any(votes.values())
+        for m in ms:
+            if votes[m]:
+                top = votes[m].most_common(2)
+                # 例詞要明顯多數（合 he：gab 4、hab 3 不算），否則按聲韻對應在有票的讀音裏挑
+                if len(top) == 1 or top[0][1] >= 2 * top[1][1]:
+                    picked[m] = top[0][0]
+                    continue
+                pool = list(votes[m])
+            elif has_votes:
+                # 這個字有例詞、只是這個普通話音沒有：不推，用首選讀音（的 de 不能推成 dag）
+                continue
+            else:
+                pool = hs
+            if len(pool) < 2:
+                continue
+            ranked = sorted(pool, key=lambda h: -score(m, h))
+            if score(m, ranked[0]) - score(m, ranked[1]) >= PHONETIC_MARGIN:
+                picked[m] = ranked[0]
+        if picked:
+            mapping[ch] = picked
+    return mapping
+
+
+LITERARY_POINTER = re.compile(r"文讀(?:作)?\s*((?:[a-z]+[0-9]?\s*[、，,]?\s*)+)")
+LITERARY_SELF = re.compile(r"文讀(?![作]?\s*[a-z])")
+
+
+def load_literary(table_order):
+    """字表備註標的文讀：{字: {讀音（不帶調）}}。單寫“文讀”指本行；“文讀 cun2”指字表裏的另一讀。
+    同一行又標“白讀”的不算。"""
+    marked = defaultdict(set)
+    with (DATA / "meihui_char_gloss.tsv").open(encoding="utf-8") as f:
+        for row in csv.reader(f, delimiter="\t", quoting=csv.QUOTE_NONE):
+            if len(row) < 5 or row[0] == "id" or len(row[1]) != 1:
+                continue
+            head, note = row[1], row[4]
+            listed = {toneless(s) for s in table_order.get(head, [])}
+            parsed = parse_pinyin(row[2].split("/")[0].strip())
+            if parsed and len(parsed) == 1 and LITERARY_SELF.search(note) and "白讀" not in note:
+                marked[head].add(toneless(parsed[0]))
+            for group in LITERARY_POINTER.findall(note):
+                for syl in re.findall(r"[a-z]+", group):
+                    if syl in listed:
+                        marked[head].add(syl)
+    return {ch: hs for ch, hs in marked.items() if len({toneless(s) for s in table_order.get(ch, [])}) > 1}
+
+
+def dominant_mandarin(char_m, ch):
+    """普通話主讀音：只有一個讀音，或某讀音佔 DOMINANT_PCT 以上。"""
+    ms = mandarin_readings(char_m, ch)
+    if len(ms) == 1:
+        return ms[0]
+    pcts = char_m.get(ch, {})
+    top = max(ms, key=lambda m: pcts[m] if pcts[m] is not None else 100.0, default=None)
+    if top and (pcts[top] is None or pcts[top] >= DOMINANT_PCT):
+        return top
+    return None
+
+
+def refine_defaults(defaults, table_order, char_scores, char_m, mand_map, score, literary):
+    """首選讀音（單字、明月詞判斷不出時用）：明月詞是普通話詞彙，按
+    用戶指定 → 字表標的文讀 → 對得上普通話主讀音 → 詞表加權、字表次序。
+    只在方言詞出現的讀音（整 gen、更 ang）對不上普通話，不當首選。回傳改動 {字: (舊, 新, 依據)}。"""
+    changed = {}
+    for ch, listed in table_order.items():
+        hs = list(dict.fromkeys(toneless(s) for s in listed))
+        if len(hs) < 2 or ch not in defaults:
+            continue
+        old = toneless(defaults[ch])
+        weight = lambda h: sum(w for s, w in char_scores[ch].items() if toneless(s) == h)
+        pick, why = None, ""
+        if ch in PREFERRED and PREFERRED[ch] in hs:
+            pick, why = PREFERRED[ch], "用戶指定"
+        else:
+            pool = [h for h in hs if h in literary.get(ch, ())] or hs
+            why = "字表文讀" if len(pool) < len(hs) else ""
+            m = dominant_mandarin(char_m, ch)
+            if m and len(pool) > 1:
+                if mand_map.get(ch, {}).get(m) in pool:
+                    pool, why = [mand_map[ch][m]], "普通話對應"
+                else:
+                    best = max(score(m, h) for h in pool)
+                    near = [h for h in pool if best - score(m, h) < PHONETIC_MARGIN]
+                    if len(near) < len(pool):
+                        pool, why = near, "聲韻對應"
+            pick = min(pool, key=lambda h: (-weight(h), hs.index(h)))
+        if pick != old:
+            defaults[ch] = next(s for s in listed if toneless(s) == pick)
+            changed[ch] = (old, pick, why)
+    return changed
+
+
+def site_form_readings(direct):
+    """站上說法（兩字以上）→ 讀音；同形幾個讀音的取詞表等級最高的，平手不用。"""
+    best = defaultdict(dict)
+    for (word, code), weight in direct.items():
+        if len(word) >= 2 and len(code.split()) == len(word):
+            best[word][code] = max(weight, best[word].get(code, 0))
+    out = {}
+    for word, codes in best.items():
+        ranked = sorted(codes.items(), key=lambda x: -x[1])
+        if len(ranked) == 1 or ranked[0][1] > ranked[1][1]:
+            out[word] = ranked[0][0]
+    return out
+
+
+def fixed_positions(word, table, how_label, fixed, how):
+    """把詞裏含的已知詞（用戶指定、站上說法）的讀音填進 fixed；短的先填、長的覆蓋。"""
+    for known, code in sorted(((k, table[k]) for k in table if k in word), key=lambda x: len(x[0])):
+        start = word.find(known)
+        while start != -1:
+            for j, syl in enumerate(code.split()):
+                fixed[start + j] = (syl, how_label)
+            start = word.find(known, start + 1)
+
+
+def word_reading(word, defaults, table_order, examples, mand_map, char_m, word_m, site_forms, site_index):
+    """明月詞逐字取客家讀音，回傳（編碼, 用到的依據）。
+    依次：用戶指定詞音 → 站上說法（小和尚 含 和尚 vo shong）→ 字表例詞 → 普通話次讀音對應 → 首選讀音。"""
+    codes = word_m.get(word, ())
+    out, how = [], set()
+    fixed = {}
+    candidates = {w: site_forms[w] for i in range(len(word)) for w in site_index.get(word[i], ()) if w in word}
+    fixed_positions(word, candidates, "站上說法", fixed, how)
+    fixed_positions(word, USER_WORDS, "用戶指定", fixed, how)
+    for i, ch in enumerate(word):
+        if i in fixed:
+            out.append(fixed[i][0])
+            how.add(fixed[i][1])
+            continue
+        bare = toneless(defaults[ch])
+        cands = {toneless(s) for s in table_order.get(ch, [])}
+        if len(cands) > 1:
+            hits = {}
+            for ex, ex_bare in examples.get(ch, {}).items():
+                start = word.find(ex)
+                while start != -1:
+                    if start <= i < start + len(ex) and ex[i - start] == ch:
+                        hits[ex] = ex_bare
+                    start = word.find(ex, start + 1)
+            if hits:
+                longest = max(len(ex) for ex in hits)
+                chosen = {b for ex, b in hits.items() if len(ex) == longest}
+                if len(chosen) == 1:
+                    out.append(chosen.pop())
+                    how.add("字表例詞")
+                    continue
+            if ch in mand_map:
+                # 普通話主讀音用首選讀音（已按文讀、普通話對應定好）；只有次讀音（降 xiang、樂 yue）查對應表，
+                # 免得例詞裏的白讀把主讀音帶走（平安 ping 不能變 piang）
+                main = dominant_mandarin(char_m, ch)
+                ms = {code[i] for code in codes} - {main}
+                hs = {mand_map[ch].get(m) for m in ms}
+                if len(hs) == 1 and None not in hs:
+                    out.append(hs.pop())
+                    how.add("普通話對應")
+                    continue
+        out.append(bare)
+    return " ".join(out), how
+
+
+def build_entries(luna_entries, direct, char_scores, defaults, table_order, mandarin):
     direct_keys = set(direct)
     auto = Counter()
     auto_detail = {}
     poly_counts = Counter()
+    char_m, word_m, examples, mand_map = mandarin
+    site_forms = site_form_readings(direct)
+    site_index = defaultdict(list)
+    for w in site_forms:
+        site_index[w[0]].append(w)
 
     def polyphonic(word: str):
         return [ch for ch in word if len(char_scores.get(ch, {})) > 1]
@@ -286,7 +615,11 @@ def build_entries(luna_entries, direct, char_scores, defaults):
     for word, luna_weight in luna_entries.items():
         if not word or any(ch not in defaults for ch in word):
             continue
-        code = " ".join(toneless(defaults[ch]) for ch in word)
+        if len(word) == 1:
+            code, how = toneless(defaults[word]), set()
+        else:
+            code, how = word_reading(word, defaults, table_order, examples, mand_map, char_m, word_m,
+                                     site_forms, site_index)
         key = (word, code)
         if key in direct_keys:
             continue
@@ -294,8 +627,16 @@ def build_entries(luna_entries, direct, char_scores, defaults):
             auto[key] = max(auto[key], luna_weight)
             continue
         auto[key] = luna_weight
-        auto_detail[key] = ("明月詞表自動注音", polyphonic(word))
+        label = "明月詞表自動注音" + (f"（{'、'.join(sorted(how))}）" if how else "")
+        auto_detail[key] = (label, polyphonic(word))
         poly_counts.update(set(polyphonic(word)))
+
+    # 用戶指定詞音一定收（明月沒有的也收，詞頻取明月、沒有就 1）
+    for uw, ucode in USER_WORDS.items():
+        key = (uw, ucode)
+        if key not in direct_keys:
+            auto[key] = max(auto.get(key, 0), luna_entries.get(uw, 1.0))
+            auto_detail[key] = ("用戶指定詞音", polyphonic(uw))
 
     for ch, alias in {"美": "mui"}.items():
         default_key = (ch, toneless(defaults[ch]))
@@ -1364,8 +1705,17 @@ def main():
         if not d.exists():
             d.mkdir()
     luna_entries, rows, source_counts = load_inputs()
-    direct, char_scores, char_sources, defaults, initial_load, body_load, rejected = build_readings(rows)
-    auto, auto_detail, poly_counts = build_entries(luna_entries, direct, char_scores, defaults)
+    direct, char_scores, char_sources, defaults, initial_load, body_load, rejected, table_order = build_readings(rows)
+    char_m, word_m = load_mandarin()
+    examples = load_examples()
+    score = train_correspondence(char_m, table_order)
+    mand_map = build_mandarin_map(char_m, word_m, examples, table_order, score)
+    default_changes = refine_defaults(defaults, table_order, char_scores, char_m, mand_map, score,
+                                      load_literary(table_order))
+    write_tsv(REPORT / "首選讀音依據.tsv", ["字", "詞表加權首選", "實用首選", "依據"],
+              [[ch, o, n, why] for ch, (o, n, why) in sorted(default_changes.items())])
+    auto, auto_detail, poly_counts = build_entries(luna_entries, direct, char_scores, defaults, table_order,
+                                                   (char_m, word_m, examples, mand_map))
     code_count = validate_syllables()
     for word, code in list(direct) + list(auto):
         if not re.fullmatch(r"[a-z ]+", code):
@@ -1378,17 +1728,19 @@ def main():
         raise AssertionError(f"alphabet 缺字母：{''.join(sorted(missing_letters))}")
     keymap = design_keyboard(rows)
 
-    # 單字排序：站上詞永遠在前，同級內按八股文字頻；自動那層的單字也按字頻，
-    # 該字的首選讀音（字表第一個音／綜合詞表最常用的音）全分，又讀打對折，排在常用字後面。
+    # 單字排序：站上詞永遠在前，同級內按八股文字頻；自動那層的單字用八股文原始次數，
+    # 和詞同一尺度（同普通話明月一樣），組句時“已＋用”才比得過“醫用”這類低頻詞。
+    # 該字的首選讀音全額，又讀打對折。
     char_freq = load_char_freq()
+    char_counts = load_char_counts()
     direct_out = Counter({
-        key: 1_000_000 + round(score * 100) + 100 + (char_freq.get(key[0], 0) if len(key[0]) == 1 else 0)
+        key: SITE_BASE + round(score * 100) + 100 + (char_freq.get(key[0], 0) if len(key[0]) == 1 else 0)
         for key, score in direct.items()})
     auto_out = Counter(auto)
     for (word, code) in list(auto_out):
         if len(word) == 1:
-            f = char_freq.get(word, 0)
-            auto_out[(word, code)] = f if toneless(defaults.get(word, "")) == code else round(f / 2, 3)
+            f = char_counts.get(word, 0)
+            auto_out[(word, code)] = f if toneless(defaults.get(word, "")) == code else f // 2
 
     site_marked = mark_entries(direct_out)
     auto_marked = mark_entries(auto_out)

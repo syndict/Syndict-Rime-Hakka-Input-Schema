@@ -18,3 +18,15 @@ for line in sys.stdin:
         print(f"{sn}\t{chars}\t{alt}")
 ' > data/meihui_char_table.tsv
 wc -l data/meihui_char_table.tsv
+
+# 釋義、備註（例詞“投～”“見“咖～””）：gen.py 用來按例詞和普通話讀音對應挑多音字的讀音
+ssh "$TARGET" "mysql dictionary -B -N -e \"SELECT sort_no, head, IFNULL(variants,''), pinyin, IFNULL(alt_py,''), IFNULL(gloss,''), IFNULL(note,'') FROM mh_char_rejudge WHERE deleted=0 AND red=0 AND pinyin IS NOT NULL AND pinyin<>'' ORDER BY sort_no, id\"" \
+| python3 -c '
+import sys
+print("id\thead\tpinyin\tgloss\tnote")
+for line in sys.stdin:
+    sn, head, var, py, alt, gloss, note = line.rstrip("\n").split("\t")
+    for p in [py] + ([alt] if alt else []):
+        print(f"{sn}\t{head}\t{p}\t{gloss}\t{note}")
+' > data/meihui_char_gloss.tsv
+wc -l data/meihui_char_gloss.tsv
